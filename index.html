@@ -146,9 +146,15 @@ details summary{cursor:pointer;font-size:12px;color:var(--mut)}
 .act.run{background:rgba(255,107,44,.15);border-color:var(--acc)}
 .act .nm{font-weight:600}
 .five{display:flex;flex-direction:column;gap:14px}
-.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.ggrid .gl{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--fg-rgb),.03)}
-.ggrid .gl:last-of-type{border-bottom:1px solid var(--line)}
+.ggrid{display:flex;flex-direction:column}
+.gl{box-shadow:inset 4px 0 0 var(--ac,transparent);padding-left:12px!important;border-radius:4px}
+.atag{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--soft);padding:2px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}.atag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
+.achips{display:flex;flex-wrap:wrap;gap:6px}
+.ach{min-height:28px;padding:0 11px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:transparent;color:var(--soft);font:500 12px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ach::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ach[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.ach[aria-pressed=true]::before{background:#fff}
+.ach:hover{border-color:var(--c)}
 .gl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:6px 0;border-bottom:1px solid var(--line)}.gl:last-of-type{border-bottom:0}
 .gl>input[type=checkbox],.gl>.gn{margin-top:9px}
 .gbody{display:flex;flex-direction:column;gap:5px}
@@ -196,6 +202,8 @@ const ROUTES=NAV.map(n=>n[0]);
 const LANES=['Wealth','Body','Mind','Travel','Life'];
 const PLAN_YEAR=(()=>{const n=new Date();return n.getMonth()===11?n.getFullYear()+1:n.getFullYear()})();
 const HORIZONS=[['h5',`5 years · ${PLAN_YEAR+4}`],['year',String(PLAN_YEAR)],['quarter','This quarter'],['month','This month'],['week','This week']];
+const AC={Wealth:'#3FAE5A',Body:'#FF6B2C',Mind:'#8B7CF6',Travel:'#22A6C7',Life:'#E0559B'};
+const areaChips=(path,cur)=>`<div class="achips" role="group" aria-label="Area">${LANES.map(l=>`<button type="button" class="ach" data-area="${path}|${l}" aria-pressed="${cur===l}" style="--c:${AC[l]}">${l}</button>`).join('')}</div>`;
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const SLOTS=['Breakfast','AM Snack','Lunch','PM Snack','Dinner','Post-Workout'];
 const SPLITS=['Push','Pull','Legs','Rest','Other'];
@@ -396,7 +404,7 @@ function scoreCard(span){
 }
 function goalsRead(key,label){
  const gs=S.goals[key].filter(g=>g.t);
- return `<div style="display:flex;flex-direction:column"><div class="lab" style="margin-bottom:4px">${label} · ${gs.filter(g=>g.d).length}/${gs.length} done</div>${gs.length?gs.map(g=>`<div class="gread"><span class="ck${g.d?' on':''}" aria-hidden="true">${g.d?'✓':''}</span><span style="${g.d?'color:var(--mut);text-decoration:line-through':''}">${esc(g.t)}</span>${g.a?`<span class="sub" style="margin-left:auto">${esc(g.a)}</span>`:''}</div>`).join(''):`<div class="empty">Set them in <a href="#goals">Goals</a>.</div>`}</div>`;
+ return `<div style="display:flex;flex-direction:column"><div class="lab" style="margin-bottom:4px">${label} · ${gs.filter(g=>g.d).length}/${gs.length} done</div>${gs.length?gs.map(g=>`<div class="gread"><span class="ck${g.d?' on':''}" aria-hidden="true">${g.d?'✓':''}</span><span style="${g.d?'color:var(--mut);text-decoration:line-through':''}">${esc(g.t)}</span>${g.a&&AC[g.a]?`<span class="atag" style="--c:${AC[g.a]}">${esc(g.a)}</span>`:''}</div>`).join(''):`<div class="empty">Set them in <a href="#goals">Goals</a>.</div>`}</div>`;
 }
 function pageHome(){
  const t=today(),done=S.log[t]||[],now=new Date(),hr=now.getHours(),pr=S.prios.filter(p=>p.t);
@@ -405,7 +413,7 @@ function pageHome(){
  <section class="card glow s8" aria-label="Today"><div class="hd"><h2 style="font-size:22px">Today</h2><a class="sub" href="#goals">Edit priorities in Goals</a></div>
  <div class="cols">
   <div style="display:flex;flex-direction:column;gap:8px"><div class="lab">Top 3 priorities · ${pr.filter(p=>p.d).length}/${pr.length}</div>
-  ${pr.length?S.prios.map((p,i)=>p.t?`<label class="prio${p.d?' done':''}"><input type="checkbox" data-prio="${i}" ${p.d?'checked':''}><span>${esc(p.t)}</span></label>`:'').join(''):'<div class="empty">No priorities yet. Set them in <a href="#goals">Goals</a>.</div>'}</div>
+  ${pr.length?S.prios.map((p,i)=>p.t?`<label class="prio${p.d?' done':''}" style="${AC[p.a]?`box-shadow:inset 4px 0 0 ${AC[p.a]}`:''}"><input type="checkbox" data-prio="${i}" ${p.d?'checked':''}><span style="flex:1;display:flex;flex-direction:column;gap:6px"><span>${esc(p.t)}</span>${AC[p.a]?`<em class="atag" style="--c:${AC[p.a]};font-style:normal;margin-left:0;align-self:flex-start">${esc(p.a)}</em>`:''}</span></label>`:'').join(''):'<div class="empty">No priorities yet. Set them in <a href="#goals">Goals</a>.</div>'}</div>
   <div style="display:flex;flex-direction:column;gap:8px"><div class="lab">Habits · ${done.filter(h=>S.habits.includes(h)).length}/${S.habits.length} done</div>
   <div class="chips">${S.habits.map((h,i)=>`<button class="chip" data-hab="${t}" data-hi="${i}" aria-pressed="${done.includes(h)}">${done.includes(h)?'✓ ':''}${esc(h)}</button>`).join('')||'<div class="empty">Add habits in the Habits tab.</div>'}</div></div>
   <div style="display:flex;flex-direction:column;gap:8px"><div class="lab">Calendar</div><div id="sched" style="display:flex;flex-direction:column;gap:6px">${schedHTML()}</div></div>
@@ -432,9 +440,9 @@ function pageGoals(){
  const areaOpts=v=>`<option value="">Area</option>${LANES.map(l=>`<option${v===l?' selected':''}>${l}</option>`).join('')}`;
  return header('Goals','Set what you are aiming for. Home shows it back to you.',false)+`<div class="grid">
  <section class="card glow s12"><div class="hd"><h2>Today's 3 priorities</h2><span class="sub">They show on Home; ticks clear each morning</span></div>
- <div style="display:flex;flex-direction:column;gap:8px">${S.prios.map((p,i)=>`<div class="gl"><span class="num gn" style="color:var(--accText);font-weight:600;width:20px">${i+1}</span><div class="gbody"><textarea class="gt" rows="1" data-f="prios.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}">${esc(p.t)}</textarea><select class="ga" data-f="prios.${i}.a" aria-label="Area">${areaOpts(p.a)}</select></div><span></span></div>`).join('')}</div></section>
+ <div style="display:flex;flex-direction:column;gap:8px">${S.prios.map((p,i)=>`<div class="gl" style="--ac:${AC[p.a]||'transparent'}"><span class="num gn" style="color:var(--accText);font-weight:600;width:20px">${i+1}</span><div class="gbody"><textarea class="gt" rows="1" data-f="prios.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}">${esc(p.t)}</textarea>${areaChips(`prios.${i}.a`,p.a)}</div><span></span></div>`).join('')}</div></section>
  <div class="five s12">${HORIZONS.map(([k,l])=>`<section class="card"><div class="hd"><h2>${l}</h2><span class="sub">${S.goals[k].filter(g=>g.d&&g.t).length}/${S.goals[k].filter(g=>g.t).length} done</span></div>
-  <div class="ggrid">${S.goals[k].map((g,i)=>`<div class="gl"><input type="checkbox" data-gdone="${k}|${i}" ${g.d?'checked':''} aria-label="Done"><div class="gbody"><textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="Goal ${i+1}" aria-label="${l} goal ${i+1}" style="${g.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(g.t)}</textarea><select class="ga" data-f="goals.${k}.${i}.a" aria-label="Area">${areaOpts(g.a)}</select></div>${S.goals[k].length>4?`<button class="x" data-del="goal|${k}|${i}" aria-label="Remove">✕</button>`:'<span></span>'}</div>`).join('')}</div>
+  <div class="ggrid">${S.goals[k].map((g,i)=>`<div class="gl" style="--ac:${AC[g.a]||'transparent'}"><input type="checkbox" data-gdone="${k}|${i}" ${g.d?'checked':''} aria-label="Done"><div class="gbody"><textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="Goal ${i+1}" aria-label="${l} goal ${i+1}" style="${g.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(g.t)}</textarea>${areaChips(`goals.${k}.${i}.a`,g.a)}</div>${S.goals[k].length>4?`<button class="x" data-del="goal|${k}|${i}" aria-label="Remove">✕</button>`:'<span></span>'}</div>`).join('')}</div>
   <div><button class="btn sm" data-addgoal="${k}">Add goal</button></div></section>`).join('')}</div>
  <section class="card s12"><div class="hd"><h2>Vision board</h2><span class="sub">Full-resolution photos · link each to the area that gets you there</span></div><div class="vision">
  ${S.vision.map((v,i)=>`<div class="vt"><img src="${esc(imgUrl(v.img))}" alt="${esc(v.cap)}" loading="lazy"><div class="cap">
@@ -790,6 +798,7 @@ app.addEventListener('click',async e=>{
  if(D.photo){upTarget=D.photo;fileIn.click();return}
  if(D.hab){const h=S.habits[+D.hi];if(!h)return;const L=new Set(S.log[D.hab]||[]);L.has(h)?L.delete(h):L.add(h);S.log[D.hab]=[...L];if(!S.log[D.hab].length)delete S.log[D.hab];render();save();return}
  /* goals */
+ if(D.area){const k=D.area.lastIndexOf('|'),path=D.area.slice(0,k),v=D.area.slice(k+1),ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks.at(-1)]=o[ks.at(-1)]===v?'':v;render();save();return}
  if(D.addgoal){S.goals[D.addgoal].push({t:'',a:'',d:false});render();save();return}
  if(D.act==='addm'){S.future.push({id:uid(),name:'',lane:'Wealth',q:1,span:1,pct:0});render();save();return}
  if(D.backup!==undefined){const m=document.getElementById('bkmsg');navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{m.textContent='Copied. Paste it somewhere safe.'}).catch(()=>{m.textContent='Your browser blocked the copy. Try again.'});return}
