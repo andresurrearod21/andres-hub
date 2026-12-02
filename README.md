@@ -13,7 +13,7 @@ Your personal hub: Home dashboard, Goals, Finances, Time, Working Out, Habits an
 | Finances dashboard | `api/sheet.js` | `SHEET_ID` (plus `GOOGLE_SERVICE_ACCOUNT_JSON` to keep the sheet private) |
 | Ask and Daily brief | `api/ask.js` | `ANTHROPIC_API_KEY` |
 
-Every `api/` route checks that you are signed in before it answers.
+**Login is off for now** (`REQUIRE_LOGIN=false`). The hub opens straight to your data, which is stored under `HUB_OWNER_ID`. To require sign-in again, set `REQUIRE_LOGIN=true` in Vercel and redeploy. After that, every `api/` route checks that you are signed in.
 
 ## 1. Supabase (about 5 minutes)
 

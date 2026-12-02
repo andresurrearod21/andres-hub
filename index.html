@@ -687,7 +687,7 @@ async function ask(q,brief){
 
 /* ---------- render ---------- */
 function render(){
- document.getElementById('rail').innerHTML=`<div class="logo" aria-hidden="true">A</div>`+NAV.map(([id,l,ic])=>`<a href="#${id}"${UI.route===id?' aria-current="page"':''}><span class="i">${svg(ic)}</span>${l}</a>`).join('')+`<button class="btn sm" data-signout style="margin-top:auto;flex:none">Sign out</button>`;
+ document.getElementById('rail').innerHTML=`<div class="logo" aria-hidden="true">A</div>`+NAV.map(([id,l,ic])=>`<a href="#${id}"${UI.route===id?' aria-current="page"':''}><span class="i">${svg(ic)}</span>${l}</a>`).join('')+(CFG.requireLogin?`<button class="btn sm" data-signout style="margin-top:auto;flex:none">Sign out</button>`:'');
  const r=UI.route;
  document.getElementById('app').innerHTML=r==='home'?pageHome():r==='goals'?pageGoals():r==='finances'?pageFinances():r==='time'?pageTime():r==='workout'?pageWorkout():r==='habits'?pageHabits():pageLearning();
 }
@@ -836,6 +836,11 @@ async function boot(){
  try{CFG=await (await fetch('/api/config')).json()}catch(e){CFG={}}
  if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){document.getElementById('app').innerHTML='<div class="empty" style="margin:10vh auto;max-width:520px">The hub is missing its Supabase settings. Add SUPABASE_URL and SUPABASE_ANON_KEY in Vercel, then redeploy.</div>';return}
  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+ if(!CFG.requireLogin){
+  if(!CFG.ownerId){document.getElementById('app').innerHTML='<div class="empty" style="margin:10vh auto;max-width:520px">Add HUB_OWNER_ID in Vercel, then redeploy.</div>';return}
+  USER={id:CFG.ownerId};route();await startSync();loadCal();loadFin();
+  setInterval(loadCal,300000);setInterval(()=>{if(document.visibilityState==='visible')loadFin()},600000);return;
+ }
  let started=false;
  const go=async session=>{
   if(!session){USER=null;showLogin();return}

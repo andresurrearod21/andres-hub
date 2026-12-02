@@ -1,5 +1,7 @@
 // Checks the Supabase session token sent by the hub, so only you can use the API routes.
 module.exports = async function requireUser(req, res) {
+  // No-login mode (default for now). Set REQUIRE_LOGIN=true in Vercel to require sign-in again.
+  if (process.env.REQUIRE_LOGIN !== 'true') return { id: process.env.HUB_OWNER_ID || 'owner', open: true };
   const url = process.env.SUPABASE_URL;
   const anon = process.env.SUPABASE_ANON_KEY;
   if (!url || !anon) {
