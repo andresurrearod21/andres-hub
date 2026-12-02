@@ -1,0 +1,11 @@
+{
+  "name": "andres-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Andres's personal hub: goals, finances, time, fitness, habits and learning.",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "google-auth-library": "9.15.0",
+    "node-ical": "0.20.1"
+  }
+}
