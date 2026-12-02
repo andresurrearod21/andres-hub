@@ -148,6 +148,40 @@ details summary{cursor:pointer;font-size:12px;color:var(--mut)}
 .five{display:flex;flex-direction:column;gap:14px}
 .ggrid{display:flex;flex-direction:column}
 .gl{box-shadow:inset 4px 0 0 var(--ac,transparent);padding-left:12px!important;border-radius:4px}
+.hzgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
+.hz{gap:10px}
+.glist{display:flex;flex-direction:column;gap:6px}
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(var(--fg-rgb),.035);box-shadow:inset 3px 0 0 var(--ac)}
+.goal.done .gtx{color:var(--mut)}.goal.done .gtb,.goal.done .gtx>span{text-decoration:line-through}
+.gck{width:24px;height:24px;border-radius:50%;border:2px solid rgba(var(--fg-rgb),.3);background:transparent;display:grid;place-items:center;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;padding:0;flex:none}
+.gck[aria-pressed=true],.gck.on{background:var(--ok);border-color:var(--ok)}
+.gtb{all:unset;cursor:text;display:block;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.gtb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gtx{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.gsup{font-size:12px;color:var(--mut);margin-top:3px}
+.gxp{font-size:11px;color:var(--mut);padding-top:4px}
+.goal.edit{display:flex;flex-direction:column;gap:10px;background:rgba(var(--fg-rgb),.06)}
+.gadd{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:12px;border:1.5px dashed rgba(var(--fg-rgb),.2);color:var(--mut);font-size:14px;min-height:44px}
+.gadd:hover,.gadd:focus-visible{color:var(--ink);border-color:var(--acc)}
+.gfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lvbadge{width:52px;height:52px;border-radius:16px;background:var(--acc);color:#140B06;display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
+.lvbadge.big{width:72px;height:72px;font-size:34px;border-radius:20px}
+.xpbar{height:10px;border-radius:5px;background:rgba(var(--fg-rgb),.08);overflow:hidden;margin-top:6px}.xpbar.big{height:14px;border-radius:7px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#FF6B2C,#F5B83D);border-radius:inherit}
+.bgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.bdg{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;background:rgba(var(--fg-rgb),.05);color:var(--mut);opacity:.4;min-width:30px;border:1px solid transparent}
+.bdg.on{opacity:1;background:rgba(245,184,61,.16);color:var(--warn);border-color:rgba(245,184,61,.5)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--ink);font-size:14px;animation:tin .25s ease;max-width:calc(100vw - 32px)}
+.toast.gold{border-color:rgba(245,184,61,.6)}.toast.out{opacity:0;transition:opacity .4s}
+@keyframes tin{from{transform:translate(-50%,12px);opacity:0}}
+.lvlup{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:20px}
+.lvcard{position:relative;background:var(--card);border:1px solid rgba(245,184,61,.6);border-radius:24px;padding:28px 32px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:280px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.lvnum{font-size:88px;font-weight:700;line-height:1;background:linear-gradient(180deg,#F5B83D,#FF6B2C);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.conf{position:fixed;inset:0;overflow:hidden;pointer-events:none}.conf i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}.lvcard,.toast{animation:none}}
+@media(max-width:760px){.goal{grid-template-columns:auto minmax(0,1fr) auto}.gxp{display:none}.bgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .atag{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--soft);padding:2px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}.atag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
 .achips{display:flex;flex-wrap:wrap;gap:6px}
 .ach{min-height:28px;padding:0 11px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:transparent;color:var(--soft);font:500 12px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -238,7 +272,7 @@ const fmtDur=ms=>{const m=Math.round(ms/6e4),h=Math.floor(m/60);return h?`${h}h 
 const clock=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
 
 /* ---------- state ---------- */
-function blankGoals(){return Object.fromEntries(HORIZONS.map(([k])=>[k,[0,1,2,3].map(()=>({t:'',a:'',d:false}))]))}
+function blankGoals(){return Object.fromEntries(HORIZONS.map(([k])=>[k,[0,1,2,3].map(()=>({id:uid(),t:'',a:'',d:false,sup:''}))]))}
 function blank(){
  return {v:3,prios:[0,1,2].map(()=>({t:'',d:false,a:''})),prioDate:'',
   habits:['Gym','Deep work','Read','Sleep 7h+'],log:{},
@@ -247,7 +281,8 @@ function blank(){
   time:{acts:DEF_ACTS.map(n=>({id:uid(),name:n})),sess:[],run:null,daily:{},dayTarget:8},
   learn:{items:[],weekly:5},
   fit:{nut:{kcal:3000,p:210,c:320,f:75},meals:DEF_MEALS.map(m=>({...m})),plan:defPlan(),eaten:{},extra:{},split:{...DEF_SPLIT},gym:{},weight:[],goalW:185,sessTarget:4,ex:[]},
-  fin:{sheet:SHEET_ID,goalM:5000,paid:{}}};
+  fin:{sheet:SHEET_ID,goalM:5000,paid:{}},
+  game:{level:0,seen:{},prioLog:{}}};
 }
 function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:null}
 function merge(src){
@@ -265,6 +300,8 @@ function merge(src){
   for(const k of ['weight','ex'])if(!Array.isArray(b.fit[k]))b.fit[k]=[];}
  else if(Array.isArray(src.ex))b.fit.ex=src.ex;
  if(obj(src.fin))b.fin={...b.fin,...src.fin,paid:obj(src.fin.paid)||{}};
+ if(obj(src.game))b.game={level:+src.game.level||0,seen:obj(src.game.seen)||{},prioLog:obj(src.game.prioLog)||{}};
+ for(const [k] of HORIZONS)b.goals[k]=b.goals[k].map(g=>({sup:'',...g,id:g.id||uid()}));
  for(const k of ['habits','vision','future'])if(!Array.isArray(b[k]))b[k]=[];
  for(const k of ['log','photos'])if(!obj(b[k]))b[k]={};
  if(!Array.isArray(b.time.acts))b.time.acts=[];if(!Array.isArray(b.time.sess))b.time.sess=[];if(!obj(b.time.daily))b.time.daily={};
@@ -273,7 +310,7 @@ function merge(src){
 }
 let S=blank();
 try{const l=localStorage.getItem('andres-hub');if(l)S=merge(JSON.parse(l))}catch(e){}
-const UI={tf:'Day',route:'home',sub:{},exf:'',editR:false,editH:false,editF:false,editA:false,pday:'',fday:'',status:'Connecting…',sColor:'var(--mut)'};
+const UI={editGoal:'',gf:'',tf:'Day',route:'home',sub:{},exf:'',editR:false,editH:false,editF:false,editA:false,pday:'',fday:'',status:'Connecting…',sColor:'var(--mut)'};
 try{const t=localStorage.getItem('andres-hub-tf');if(TF.includes(t))UI.tf=t}catch(e){}
 
 /* ---------- periods & pace ---------- */
@@ -381,6 +418,109 @@ function banner(k,extra=''){
  <div class="row" style="justify-content:space-between"><div class="row">${extra}</div><button class="btn sm" data-photo="${k}">${svg(IC.cam,14)} Change photo</button></div></section>`;
 }
 
+/* ---------- game: XP, levels, achievements ---------- */
+const GW={h5:5000,year:1000,quarter:400,month:150,week:50};
+const PARENT={year:'h5',quarter:'year',month:'quarter',week:'month'};
+const TITLES=[[30,'Mogul'],[20,'Founder'],[15,'Operator'],[10,'Builder'],[5,'Hustler'],[1,'Rookie']];
+const needFor=L=>50*L*(L-1);
+function levelOf(x){let L=1;while(needFor(L+1)<=x)L++;return L}
+const titleOf=L=>TITLES.find(t=>L>=t[0])[1];
+const GI={trophy:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',flame:'M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z',crown:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'};
+function allGoals(){return HORIZONS.flatMap(([k])=>S.goals[k].map((g,i)=>({...g,k,i})))}
+function fullMacroDays(){const N=S.fit.nut,days=new Set([...Object.keys(S.fit.eaten),...Object.keys(S.fit.extra)]);let n=0;for(const d of days){const t=tot(dayFood(d));if(t.k>=N.kcal*.9&&t.k<=N.kcal*1.1&&t.p>=N.p*.95)n++}return n}
+function longestHabitStreak(){let best=0;for(const h of S.habits){const ds=Object.keys(S.log).filter(d=>(S.log[d]||[]).includes(h)).sort();let run=0,prev='';for(const d of ds){run=prev&&dDiff(d,prev)===1?run+1:1;prev=d;if(run>best)best=run}}return best}
+function prioStreak(){const L=S.game.prioLog;let c=0,d=today();if((L[d]||0)<3)d=addDays(d,-1);while((L[d]||0)>=3){c++;d=addDays(d,-1)}return c}
+function incomeGoalHit(){if(FIN.st!=='ok'||!(+S.fin.goalM>0))return false;const n=new Date();for(let i=0;i<12;i++){const s=new Date(n.getFullYear(),n.getMonth()-i,1),e=new Date(n.getFullYear(),n.getMonth()-i+1,1);if(finIncome(iso(s),iso(e))>=+S.fin.goalM)return true}return false}
+const BADGES=[
+ ['first_goal','First win','Complete any goal',GI.trophy,()=>allGoals().some(g=>g.t&&g.d)],
+ ['perfect_week','Perfect week','Finish every goal you set this week (3 or more)',GI.crown,()=>{const g=S.goals.week.filter(x=>x.t);return g.length>=3&&g.every(x=>x.d)}],
+ ['prio7','Locked in','All 3 priorities done 7 days in a row',IC.goal,()=>prioStreak()>=7],
+ ['habit7','On a roll','Keep one habit going 7 days in a row',GI.flame,()=>longestHabitStreak()>=7],
+ ['habit30','Unbreakable','Keep one habit going 30 days in a row',GI.flame,()=>longestHabitStreak()>=30],
+ ['gym10','Showing up','Log 10 gym sessions',IC.gym,()=>Object.keys(S.fit.gym).length>=10],
+ ['gym50','Iron habit','Log 50 gym sessions',IC.gym,()=>Object.keys(S.fit.gym).length>=50],
+ ['gym100','Machine','Log 100 gym sessions',IC.gym,()=>Object.keys(S.fit.gym).length>=100],
+ ['macro7','Dialed in','Hit your macros on 7 days',IC.hab,()=>fullMacroDays()>=7],
+ ['hours100','Deep worker','Track 100 hours of time',IC.time,()=>actHours('0000','9999')>=100],
+ ['income','Money month','Hit your monthly income goal',IC.fin,()=>incomeGoalHit()],
+ ['year_goal','Year maker',`Complete a ${PLAN_YEAR} goal`,GI.star,()=>S.goals.year.some(g=>g.t&&g.d)],
+ ['course','Graduate','Finish a course or book',IC.learn,()=>S.learn.items.some(x=>+x.pct>=100)],
+ ['milestone','Milestone','Take a roadmap milestone to 100%',IC.fut,()=>S.future.some(m=>+m.pct>=100)],
+ ['vision5','Visionary','Add 5 images to your vision board',IC.cam,()=>S.vision.length>=5],
+ ['maintained','Everything handled','5+ routines and none overdue',IC.home,()=>S.routines.length>=5&&S.routines.every(r=>r.last&&rStat(r).left>=0)]];
+function xpInfo(){
+ let total=0;const src={},area={};
+ const put=(label,ar,n)=>{n=Math.round(n);if(!n)return;total+=n;src[label]=(src[label]||0)+n;if(ar)area[ar]=(area[ar]||0)+n};
+ for(const g of allGoals())if(g.t&&g.d)put('Goals completed',AC[g.a]?g.a:null,GW[g.k]);
+ put('Priorities done',null,Object.values(S.game.prioLog).reduce((a,n)=>a+(+n||0),0)*10);
+ put('Habit check-ins','Life',Object.values(S.log).reduce((a,l)=>a+(l||[]).length,0)*5);
+ put('Routines done','Life',S.routines.reduce((a,r)=>a+(r.hist||[]).length,0)*10);
+ put('Gym sessions','Body',Object.keys(S.fit.gym).length*20);
+ put('Macro days','Body',fullMacroDays()*15);
+ const all=actHours('0000','9999'),lh=actHours('0000','9999',learnFilter);
+ put('Learning hours','Mind',Math.floor(lh)*10);put('Work hours','Wealth',Math.floor(all-lh)*5);
+ put('Courses finished','Mind',S.learn.items.filter(x=>+x.pct>=100).length*300);
+ for(const m of S.future)if(+m.pct>=100)put('Milestones',AC[m.lane]?m.lane:null,800);
+ put('Achievements',null,Object.keys(S.game.seen).length*250);
+ const L=levelOf(total);
+ return {total,src,area,L,title:titleOf(L),from:needFor(L),to:needFor(L+1)};
+}
+function toast(html,cls=''){const t=document.createElement('div');t.className='toast '+cls;t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.classList.add('out'),2400);setTimeout(()=>t.remove(),2900)}
+function celebrate(info){
+ document.querySelector('.lvlup')?.remove();
+ const o=document.createElement('div');o.className='lvlup';o.setAttribute('role','dialog');o.setAttribute('aria-label','Level up');
+ const bits=[...Array(28)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${['#FF6B2C','#3FAE5A','#8B7CF6','#22A6C7','#E0559B','#F5B83D'][i%6]};animation-delay:${(i%7)*.08}s"></i>`).join('');
+ o.innerHTML=`<div class="conf" aria-hidden="true">${bits}</div><div class="lvcard"><div class="lab" style="letter-spacing:.08em">LEVEL UP</div><div class="lvnum num">${info.L}</div><div style="font-size:20px;font-weight:600">${info.title}</div><div class="sub">${info.total.toLocaleString()} XP total · ${(info.to-info.total).toLocaleString()} XP to level ${info.L+1}</div><button class="btn pri" data-lvclose style="justify-content:center;min-height:44px">Keep going</button></div>`;
+ o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-lvclose]'))o.remove()});document.body.appendChild(o);o.querySelector('[data-lvclose]').focus();
+}
+function checkGame(){
+ const g=S.game,first=!g.level;let newB=[];
+ for(const [id,name,,ico,test] of BADGES){let ok=false;try{ok=test()}catch(e){}if(ok&&!g.seen[id]){g.seen[id]=today();newB.push([name,ico])}}
+ const info=xpInfo();
+ if(first){g.level=info.L;g._shown=info.L;if(newB.length)setTimeout(paint,0);return}
+ if(info.L>g.level){g.level=info.L;setTimeout(()=>celebrate(info),150)}else if(info.L<g.level)g.level=info.L;
+ if(newB.length||info.L!==g._shown){g._shown=info.L;setTimeout(paint,0)}
+ newB.forEach(([n,ico],i)=>setTimeout(()=>toast(`<span class="ic" style="width:30px;height:30px">${svg(ico,16)}</span><span><strong>Achievement unlocked</strong><br>${esc(n)} · +250 XP</span>`,'gold'),400+i*700));
+}
+function xpBar(info,big){const pct=Math.min(100,(info.total-info.from)/Math.max(1,info.to-info.from)*100);return `<div class="xpbar${big?' big':''}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="meta"><span>${info.total.toLocaleString()} XP</span><span>${(info.to-info.total).toLocaleString()} XP to level ${info.L+1}</span></div>`}
+function playerCard(span,compact){
+ const x=xpInfo(),unl=BADGES.filter(b=>S.game.seen[b[0]]),last=unl.slice().sort((a,b)=>(S.game.seen[b[0]]||'').localeCompare(S.game.seen[a[0]]||'')).slice(0,4);
+ const areaRows=LANES.map(l=>{const v=x.area[l]||0,L=levelOf(v),p=Math.min(100,(v-needFor(L))/Math.max(1,needFor(L+1)-needFor(L))*100);return `<div class="mbar" style="grid-template-columns:70px minmax(0,1fr) 54px"><span style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:${AC[l]}"></span>${l}</span><div class="bar" style="height:8px"><i style="width:${p.toFixed(0)}%;background:${AC[l]}"></i></div><span class="num" style="text-align:right">Lv ${L}</span></div>`}).join('');
+ if(compact)return `<a class="card ${span}" href="#goals" style="gap:12px"><div class="hd"><h2>Level</h2><span class="sub">${unl.length}/${BADGES.length} achievements</span></div>
+  <div class="row" style="gap:14px;flex-wrap:nowrap"><div class="lvbadge num">${x.L}</div><div style="flex:1"><div style="font-weight:600;font-size:18px">${x.title}</div>${xpBar(x)}</div></div>
+  <div class="row" style="gap:16px"><span class="sub">Priority streak <strong style="color:var(--ink)">${prioStreak()}d</strong></span><span class="sub">Best habit streak <strong style="color:var(--ink)">${longestHabitStreak()}d</strong></span></div>
+  ${last.length?`<div class="row" style="gap:6px">${last.map(b=>`<span class="bdg on" title="${esc(b[1])}">${svg(b[3],16)}</span>`).join('')}</div>`:''}</a>`;
+ return `<section class="card glow ${span}"><div class="grid" style="gap:20px">
+  <div class="s4" style="display:flex;flex-direction:column;gap:10px"><div class="lab">Your level</div><div class="row" style="gap:14px;flex-wrap:nowrap"><div class="lvbadge big num">${x.L}</div><div><div style="font-size:24px;font-weight:600;line-height:1.1">${x.title}</div><div class="sub">Next title at level ${(TITLES.slice().reverse().find(t=>t[0]>x.L)||[x.L])[0]}</div></div></div>${xpBar(x,true)}
+   <div class="row" style="gap:16px"><span class="sub">Priority streak <strong style="color:var(--ink)">${prioStreak()}d</strong></span><span class="sub">Best habit streak <strong style="color:var(--ink)">${longestHabitStreak()}d</strong></span></div></div>
+  <div class="s4" style="display:flex;flex-direction:column;gap:8px"><div class="lab">Area levels</div>${areaRows}</div>
+  <div class="s4" style="display:flex;flex-direction:column;gap:8px"><div class="lab">Achievements · ${unl.length}/${BADGES.length}</div><div class="bgrid">${BADGES.map(([id,n,d,ico])=>`<span class="bdg${S.game.seen[id]?' on':''}" title="${esc(n)}: ${esc(d)}${S.game.seen[id]?' (unlocked '+esc(S.game.seen[id])+')':''}" aria-label="${esc(n)}${S.game.seen[id]?', unlocked':', locked'}">${svg(ico,16)}</span>`).join('')}</div>
+   <details><summary>How you earn XP</summary><ul class="hist" style="margin-top:8px">${[['Weekly goal',50],['Monthly goal',150],['Quarterly goal',400],[`${PLAN_YEAR} goal`,1000],[`${PLAN_YEAR+4} goal`,5000],['Achievement',250],['Roadmap milestone at 100%',800],['Finished course or book',300],['Gym session',20],['Day on your macros',15],['Learning hour',10],['Routine done',10],['Priority done',10],['Work hour tracked',5],['Habit check-in',5]].map(([a,b])=>`<li><span>${a}</span><span class="num">+${b} XP</span></li>`).join('')}</ul></details></div>
+ </div></section>`;
+}
+/* ---------- goal ladder (read on Home, edit on Goals) ---------- */
+const HL=()=>({h5:String(PLAN_YEAR+4),year:String(PLAN_YEAR),quarter:'quarterly',month:'monthly',week:'weekly'});
+function goalRow(k,i,g,editable){
+ const pk=PARENT[k],par=pk?S.goals[pk].find(x=>x.id===g.sup&&x.t):null,ac=AC[g.a]||'var(--line)';
+ if(editable&&UI.editGoal===`${k}|${i}`)return `<div class="goal edit" style="--ac:${ac}">
+  <textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="What do you want to achieve?" aria-label="Goal">${esc(g.t)}</textarea>
+  ${areaChips(`goals.${k}.${i}.a`,g.a)}
+  ${pk?`<label class="lab" style="display:flex;flex-direction:column;gap:4px">Supports a ${HL()[pk]} goal<select data-f="goals.${k}.${i}.sup"><option value="">None</option>${S.goals[pk].filter(x=>x.t).map(x=>`<option value="${esc(x.id)}"${x.id===g.sup?' selected':''}>${esc(x.t.slice(0,90))}</option>`).join('')}</select></label>`:''}
+  <div class="row" style="justify-content:space-between"><button class="btn sm" data-del="goal|${k}|${i}">Delete goal</button><button class="btn pri sm" data-gedit="">Done</button></div></div>`;
+ return `<div class="goal${g.d?' done':''}" style="--ac:${ac}">
+  ${editable?`<button class="gck" data-gdone="${k}|${i}" aria-pressed="${!!g.d}" aria-label="${g.d?'Mark not done':'Mark done'}">${g.d?'✓':''}</button>`:`<span class="gck${g.d?' on':''}" aria-hidden="true">${g.d?'✓':''}</span>`}
+  <div class="gtx">${editable?`<button class="gtb" data-gedit="${k}|${i}" aria-label="Edit goal">${esc(g.t)}</button>`:`<span>${esc(g.t)}</span>`}${par?`<div class="gsup">↑ ${esc(par.t.slice(0,80))}</div>`:''}</div>
+  ${AC[g.a]?`<span class="atag" style="--c:${AC[g.a]};margin-left:0">${esc(g.a)}</span>`:'<span></span>'}${editable?`<span class="gxp num">+${GW[k].toLocaleString()}</span>`:''}</div>`;
+}
+function horizonCard(k,l,editable){
+ const set=S.goals[k].filter(g=>g.t),done=set.filter(g=>g.d).length;
+ const rows=S.goals[k].map((g,i)=>[g,i]).filter(([g,i])=>(g.t||(editable&&UI.editGoal===`${k}|${i}`))&&(!UI.gf||g.a===UI.gf||UI.editGoal===`${k}|${i}`)).map(([g,i])=>goalRow(k,i,g,editable)).join('');
+ return `<section class="card hz"><div class="hd"><h2>${l}</h2><span class="sub">${done}/${set.length} done${editable?` · +${GW[k].toLocaleString()} XP each`:''}</span></div>
+ <div class="bar" style="height:6px"><i style="width:${set.length?(done/set.length*100).toFixed(0):0}%;background:var(--ok)"></i></div>
+ <div class="glist">${rows||(editable?'':`<div class="sub">No goals yet · <a href="#goals">add them</a></div>`)}</div>
+ ${editable?`<button class="gadd" data-addgoal="${k}">${svg('M12 5v14M5 12h14',14)} ${set.length<4?`Add goal ${set.length+1} of 4`:'Add another goal'}</button>`:''}</section>`;
+}
+const ladder=editable=>`<div class="hzgrid s12">${HORIZONS.map(([k,l])=>horizonCard(k,l,editable)).join('')}</div>`;
 /* ---------- HOME (read-only) ---------- */
 function areaTile(k){
  const A=AREAS[k],r=calc(k);let extra='';
@@ -424,7 +564,9 @@ function pageHome(){
  ${scoreCard('s4')}
  <div class="s12 row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Where you are · ${TFL[UI.tf]}</h2></div>
  ${areaTile('finances')}${areaTile('time')}${areaTile('workout')}${areaTile('habits')}${areaTile('learning')}
- <section class="card s4"><div class="hd"><h2>Goals</h2><a class="sub" href="#goals">Open Goals</a></div>${goalsRead('week','This week')}${goalsRead('year',String(PLAN_YEAR))}</section>
+ ${playerCard('s4',true)}
+ <div class="s12 row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Your goals</h2><a class="sub" href="#goals">Edit in Goals</a></div>
+ ${ladder(false)}
  ${S.vision.some(v=>imgUrl(v.img))?`<section class="card s12"><div class="hd"><h2>Vision</h2></div><div class="row" style="gap:10px;flex-wrap:nowrap;overflow-x:auto">${S.vision.filter(v=>imgUrl(v.img)).map(v=>`<img src="${esc(imgUrl(v.img))}" alt="${esc(v.cap)}" style="height:220px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;flex:none">`).join('')}</div></section>`:''}
  ${roadmapRead()}
  </div>`;
@@ -438,12 +580,11 @@ function roadmapRead(){
 /* ---------- GOALS tab ---------- */
 function pageGoals(){
  const areaOpts=v=>`<option value="">Area</option>${LANES.map(l=>`<option${v===l?' selected':''}>${l}</option>`).join('')}`;
- return header('Goals','Set what you are aiming for. Home shows it back to you.',false)+`<div class="grid">
+ return header('Goals','Set what you are aiming for. Home shows it back to you.',false)+`<div class="grid">${playerCard('s12')}
  <section class="card glow s12"><div class="hd"><h2>Today's 3 priorities</h2><span class="sub">They show on Home; ticks clear each morning</span></div>
  <div style="display:flex;flex-direction:column;gap:8px">${S.prios.map((p,i)=>`<div class="gl" style="--ac:${AC[p.a]||'transparent'}"><span class="num gn" style="color:var(--accText);font-weight:600;width:20px">${i+1}</span><div class="gbody"><textarea class="gt" rows="1" data-f="prios.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}">${esc(p.t)}</textarea>${areaChips(`prios.${i}.a`,p.a)}</div><span></span></div>`).join('')}</div></section>
- <div class="five s12">${HORIZONS.map(([k,l])=>`<section class="card"><div class="hd"><h2>${l}</h2><span class="sub">${S.goals[k].filter(g=>g.d&&g.t).length}/${S.goals[k].filter(g=>g.t).length} done</span></div>
-  <div class="ggrid">${S.goals[k].map((g,i)=>`<div class="gl" style="--ac:${AC[g.a]||'transparent'}"><input type="checkbox" data-gdone="${k}|${i}" ${g.d?'checked':''} aria-label="Done"><div class="gbody"><textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="Goal ${i+1}" aria-label="${l} goal ${i+1}" style="${g.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(g.t)}</textarea>${areaChips(`goals.${k}.${i}.a`,g.a)}</div>${S.goals[k].length>4?`<button class="x" data-del="goal|${k}|${i}" aria-label="Remove">✕</button>`:'<span></span>'}</div>`).join('')}</div>
-  <div><button class="btn sm" data-addgoal="${k}">Add goal</button></div></section>`).join('')}</div>
+ <div class="s12 row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Goal ladder</h2><div class="gfil" role="group" aria-label="Filter by area"><span class="sub">Show</span><button class="ach" data-gf="" aria-pressed="${!UI.gf}" style="--c:var(--mut)">All</button>${LANES.map(l=>`<button class="ach" data-gf="${l}" aria-pressed="${UI.gf===l}" style="--c:${AC[l]}">${l}</button>`).join('')}</div></div>
+ ${ladder(true)}
  <section class="card s12"><div class="hd"><div><h2>Vision board</h2><div class="sub" style="margin-top:2px">Full-resolution photos · tag each with the area that gets you there</div></div><button class="btn pri" data-photo="vision">${svg(IC.cam,16)} Add image</button></div>${S.vision.length?'':'<div class="empty">No images yet. Add the house, the car, the trip, the body: whatever you are working toward.</div>'}<div class="vision">
  ${S.vision.map((v,i)=>`<div class="vt"><img src="${esc(imgUrl(v.img))}" alt="${esc(v.cap)}" loading="lazy"><div class="cap">
   <input data-f="vision.${i}.cap" value="${esc(v.cap)}" placeholder="What this is" aria-label="Caption">
@@ -736,7 +877,7 @@ function prune(){
  for(const x of S.time.sess){if(x.e&&x.s<cut){const d=iso(new Date(x.s));S.time.daily[d]=S.time.daily[d]||{};S.time.daily[d][x.a]=(S.time.daily[d][x.a]||0)+(x.e-x.s)}else keep.push(x)}
  S.time.sess=keep;
 }
-function save(){try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(e){}if(!USER)return;clearTimeout(saveT);saveT=setTimeout(flush,700);setStatus('Saving…','var(--mut)')}
+function save(){try{checkGame()}catch(e){}try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(e){}if(!USER)return;clearTimeout(saveT);saveT=setTimeout(flush,700);setStatus('Saving…','var(--mut)')}
 async function flush(){
  saveT=null;if(!USER)return;if(writing){again=true;return}writing=true;
  const body=JSON.parse(JSON.stringify(S));lastRemote=JSON.stringify(body);
@@ -799,7 +940,10 @@ app.addEventListener('click',async e=>{
  if(D.hab){const h=S.habits[+D.hi];if(!h)return;const L=new Set(S.log[D.hab]||[]);L.has(h)?L.delete(h):L.add(h);S.log[D.hab]=[...L];if(!S.log[D.hab].length)delete S.log[D.hab];render();save();return}
  /* goals */
  if(D.area){const k=D.area.lastIndexOf('|'),path=D.area.slice(0,k),v=D.area.slice(k+1),ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks.at(-1)]=o[ks.at(-1)]===v?'':v;render();save();return}
- if(D.addgoal){S.goals[D.addgoal].push({t:'',a:'',d:false});render();save();return}
+ if(D.addgoal){const k=D.addgoal;let i=S.goals[k].findIndex(g=>!g.t);if(i<0){S.goals[k].push({id:uid(),t:'',a:'',d:false,sup:''});i=S.goals[k].length-1}UI.editGoal=`${k}|${i}`;render();const t=app.querySelector(`[data-f="goals.${k}.${i}.t"]`);if(t)t.focus();return}
+ if(D.gedit!==undefined){UI.editGoal=D.gedit;render();if(D.gedit){const [k,i]=D.gedit.split('|'),t=app.querySelector(`[data-f="goals.${k}.${i}.t"]`);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}return}
+ if(D.gdone){const [k,i]=D.gdone.split('|'),g=S.goals[k][+i];if(!g)return;g.d=!g.d;g.dd=g.d?today():'';if(g.d)toast(`<strong class="num" style="color:var(--warn)">+${GW[k].toLocaleString()} XP</strong><span>Goal complete</span>`);render();save();return}
+ if(D.gf!==undefined){UI.gf=D.gf;render();return}
  if(D.act==='addm'){S.future.push({id:uid(),name:'',lane:'Wealth',q:1,span:1,pct:0});render();save();return}
  if(D.backup!==undefined){const m=document.getElementById('bkmsg');navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{m.textContent='Copied. Paste it somewhere safe.'}).catch(()=>{m.textContent='Your browser blocked the copy. Try again.'});return}
  if(D.restore!==undefined){let o;try{o=JSON.parse(val('rsin'))}catch(x){b.textContent="That isn't a valid backup";return}if(b.textContent!=='Confirm restore'){b.textContent='Confirm restore';return}S=merge(o);render();save();return}
@@ -841,7 +985,7 @@ app.addEventListener('click',async e=>{
  if(D.del){const p=D.del.split('|');
   if(p[0]==='future')S.future.splice(+p[1],1);
   else if(p[0]==='vision')S.vision.splice(+p[1],1);
-  else if(p[0]==='goal')S.goals[p[1]].splice(+p[2],1);
+  else if(p[0]==='goal'){S.goals[p[1]].splice(+p[2],1);UI.editGoal=''}
   else if(p[0]==='routine')S.routines.splice(+p[1],1);
   else if(p[0]==='learn')S.learn.items.splice(+p[1],1);
   else if(p[0]==='act'){const a=S.time.acts[+p[1]];if(S.time.run&&a&&S.time.run.a===a.id)stopTimer();S.time.acts.splice(+p[1],1)}
@@ -851,7 +995,7 @@ app.addEventListener('click',async e=>{
 });
 app.addEventListener('change',e=>{
  const t=e.target;
- if(t.dataset.prio!==undefined){dayCheck();S.prios[+t.dataset.prio].d=t.checked;render();save();return}
+ if(t.dataset.prio!==undefined){dayCheck();S.prios[+t.dataset.prio].d=t.checked;S.game.prioLog[today()]=S.prios.filter(p=>p.t&&p.d).length;if(t.checked)toast('<strong class="num" style="color:var(--warn)">+10 XP</strong><span>Priority done</span>');render();save();return}
  if(t.dataset.gdone){const [k,i]=t.dataset.gdone.split('|');S.goals[k][+i].d=t.checked;render();save();return}
  if(t.dataset.f){setPath(t.dataset.f,t.type==='range'?+t.value:t.value);if(t.dataset.f.startsWith('prios'))S.prioDate=S.prioDate||today();save();const typing=t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!['checkbox','range','date','month'].includes(t.type));if(typing)setTimeout(paint,0);else render()}
 });
