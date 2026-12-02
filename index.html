@@ -444,12 +444,12 @@ function pageGoals(){
  <div class="five s12">${HORIZONS.map(([k,l])=>`<section class="card"><div class="hd"><h2>${l}</h2><span class="sub">${S.goals[k].filter(g=>g.d&&g.t).length}/${S.goals[k].filter(g=>g.t).length} done</span></div>
   <div class="ggrid">${S.goals[k].map((g,i)=>`<div class="gl" style="--ac:${AC[g.a]||'transparent'}"><input type="checkbox" data-gdone="${k}|${i}" ${g.d?'checked':''} aria-label="Done"><div class="gbody"><textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="Goal ${i+1}" aria-label="${l} goal ${i+1}" style="${g.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(g.t)}</textarea>${areaChips(`goals.${k}.${i}.a`,g.a)}</div>${S.goals[k].length>4?`<button class="x" data-del="goal|${k}|${i}" aria-label="Remove">✕</button>`:'<span></span>'}</div>`).join('')}</div>
   <div><button class="btn sm" data-addgoal="${k}">Add goal</button></div></section>`).join('')}</div>
- <section class="card s12"><div class="hd"><h2>Vision board</h2><span class="sub">Full-resolution photos · link each to the area that gets you there</span></div><div class="vision">
+ <section class="card s12"><div class="hd"><div><h2>Vision board</h2><div class="sub" style="margin-top:2px">Full-resolution photos · tag each with the area that gets you there</div></div><button class="btn pri" data-photo="vision">${svg(IC.cam,16)} Add image</button></div>${S.vision.length?'':'<div class="empty">No images yet. Add the house, the car, the trip, the body: whatever you are working toward.</div>'}<div class="vision">
  ${S.vision.map((v,i)=>`<div class="vt"><img src="${esc(imgUrl(v.img))}" alt="${esc(v.cap)}" loading="lazy"><div class="cap">
   <input data-f="vision.${i}.cap" value="${esc(v.cap)}" placeholder="What this is" aria-label="Caption">
   <select data-f="vision.${i}.area" aria-label="Area">${areaOpts(v.area)}</select>
   <button class="x" data-del="vision|${i}" style="align-self:flex-end">Remove</button></div></div>`).join('')}
- <button class="vt up" data-photo="vision"><span>${svg(IC.cam,28)}<br>Add image</span></button></div></section>
+ </div></section>
  ${roadmapEdit()}
  <section class="card s12"><div class="hd"><h2>Backup</h2><span class="sub">Your hub saves itself; this is an extra copy you control</span></div>
  <div class="row"><button class="btn" data-backup>Copy backup to clipboard</button><span class="sub" id="bkmsg"></span></div>
