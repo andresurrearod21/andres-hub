@@ -145,7 +145,10 @@ details summary{cursor:pointer;font-size:12px;color:var(--mut)}
 .act:hover{border-color:rgba(var(--fg-rgb),.25)}
 .act.run{background:rgba(255,107,44,.15);border-color:var(--acc)}
 .act .nm{font-weight:600}
-.five{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.five{display:flex;flex-direction:column;gap:14px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ggrid .gl{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--fg-rgb),.03)}
+.ggrid .gl:last-of-type{border-bottom:1px solid var(--line)}
 .gl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:6px 0;border-bottom:1px solid var(--line)}.gl:last-of-type{border-bottom:0}
 .gl>input[type=checkbox],.gl>.gn{margin-top:9px}
 .gbody{display:flex;flex-direction:column;gap:5px}
@@ -431,7 +434,7 @@ function pageGoals(){
  <section class="card glow s12"><div class="hd"><h2>Today's 3 priorities</h2><span class="sub">They show on Home; ticks clear each morning</span></div>
  <div style="display:flex;flex-direction:column;gap:8px">${S.prios.map((p,i)=>`<div class="gl"><span class="num gn" style="color:var(--accText);font-weight:600;width:20px">${i+1}</span><div class="gbody"><textarea class="gt" rows="1" data-f="prios.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}">${esc(p.t)}</textarea><select class="ga" data-f="prios.${i}.a" aria-label="Area">${areaOpts(p.a)}</select></div><span></span></div>`).join('')}</div></section>
  <div class="five s12">${HORIZONS.map(([k,l])=>`<section class="card"><div class="hd"><h2>${l}</h2><span class="sub">${S.goals[k].filter(g=>g.d&&g.t).length}/${S.goals[k].filter(g=>g.t).length} done</span></div>
-  ${S.goals[k].map((g,i)=>`<div class="gl"><input type="checkbox" data-gdone="${k}|${i}" ${g.d?'checked':''} aria-label="Done"><div class="gbody"><textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="Goal ${i+1}" aria-label="${l} goal ${i+1}" style="${g.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(g.t)}</textarea><select class="ga" data-f="goals.${k}.${i}.a" aria-label="Area">${areaOpts(g.a)}</select></div>${S.goals[k].length>4?`<button class="x" data-del="goal|${k}|${i}" aria-label="Remove">✕</button>`:'<span></span>'}</div>`).join('')}
+  <div class="ggrid">${S.goals[k].map((g,i)=>`<div class="gl"><input type="checkbox" data-gdone="${k}|${i}" ${g.d?'checked':''} aria-label="Done"><div class="gbody"><textarea class="gt" rows="1" data-f="goals.${k}.${i}.t" placeholder="Goal ${i+1}" aria-label="${l} goal ${i+1}" style="${g.d?'text-decoration:line-through;color:var(--mut)':''}">${esc(g.t)}</textarea><select class="ga" data-f="goals.${k}.${i}.a" aria-label="Area">${areaOpts(g.a)}</select></div>${S.goals[k].length>4?`<button class="x" data-del="goal|${k}|${i}" aria-label="Remove">✕</button>`:'<span></span>'}</div>`).join('')}</div>
   <div><button class="btn sm" data-addgoal="${k}">Add goal</button></div></section>`).join('')}</div>
  <section class="card s12"><div class="hd"><h2>Vision board</h2><span class="sub">Full-resolution photos · link each to the area that gets you there</span></div><div class="vision">
  ${S.vision.map((v,i)=>`<div class="vt"><img src="${esc(imgUrl(v.img))}" alt="${esc(v.cap)}" loading="lazy"><div class="cap">
