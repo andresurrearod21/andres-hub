@@ -191,7 +191,8 @@ const KEYS=Object.keys(AREAS);
 const NAV=[['home','Home',IC.home],['goals','Goals',IC.goal],['finances','Finances',IC.fin],['time','Time',IC.time],['workout','Working Out',IC.gym],['habits','Habits',IC.hab],['learning','Learning',IC.learn]];
 const ROUTES=NAV.map(n=>n[0]);
 const LANES=['Wealth','Body','Mind','Travel','Life'];
-const HORIZONS=[['h5','5 years'],['year','This year'],['quarter','This quarter'],['month','This month'],['week','This week']];
+const PLAN_YEAR=(()=>{const n=new Date();return n.getMonth()===11?n.getFullYear()+1:n.getFullYear()})();
+const HORIZONS=[['h5',`5 years · ${PLAN_YEAR+4}`],['year',String(PLAN_YEAR)],['quarter','This quarter'],['month','This month'],['week','This week']];
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const SLOTS=['Breakfast','AM Snack','Lunch','PM Snack','Dinner','Post-Workout'];
 const SPLITS=['Push','Pull','Legs','Rest','Other'];
@@ -412,14 +413,14 @@ function pageHome(){
  ${scoreCard('s4')}
  <div class="s12 row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Where you are · ${TFL[UI.tf]}</h2></div>
  ${areaTile('finances')}${areaTile('time')}${areaTile('workout')}${areaTile('habits')}${areaTile('learning')}
- <section class="card s4"><div class="hd"><h2>Goals</h2><a class="sub" href="#goals">Open Goals</a></div>${goalsRead('week','This week')}${goalsRead('year','This year')}</section>
+ <section class="card s4"><div class="hd"><h2>Goals</h2><a class="sub" href="#goals">Open Goals</a></div>${goalsRead('week','This week')}${goalsRead('year',String(PLAN_YEAR))}</section>
  ${S.vision.some(v=>imgUrl(v.img))?`<section class="card s12"><div class="hd"><h2>Vision</h2></div><div class="row" style="gap:10px;flex-wrap:nowrap;overflow-x:auto">${S.vision.filter(v=>imgUrl(v.img)).map(v=>`<img src="${esc(imgUrl(v.img))}" alt="${esc(v.cap)}" style="height:220px;aspect-ratio:4/5;object-fit:cover;border-radius:14px;flex:none">`).join('')}</div></section>`:''}
  ${roadmapRead()}
  </div>`;
 }
 function roadmapRead(){
  const fut=S.future;if(!fut.length)return '';
- return `<section class="card s12"><div class="hd"><h2><span class="ic">${svg(IC.fut)}</span>${new Date().getFullYear()+1} roadmap</h2></div><div class="qh"><span></span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
+ return `<section class="card s12"><div class="hd"><h2><span class="ic">${svg(IC.fut)}</span>${PLAN_YEAR} roadmap</h2></div><div class="qh"><span></span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
  ${LANES.filter(l=>fut.some(m=>m.lane===l)).map(l=>fut.filter(m=>m.lane===l).map((m,j)=>`<div class="lane"><span style="font-size:13px;color:var(--soft)">${j?'':l}</span><div class="ms" style="grid-column:${(+m.q||1)+1} / span ${Math.min(+m.span||1,5-(+m.q||1))}"><div class="t"><strong>${esc(m.name)||'Untitled'}</strong><span class="sub">${+m.pct||0}%</span></div><div class="bar"><i style="width:${+m.pct||0}%"></i></div></div></div>`).join('')).join('')}</section>`;
 }
 
@@ -446,7 +447,7 @@ function pageGoals(){
 }
 function roadmapEdit(){
  const fut=S.future;
- return `<section class="card s12"><div class="hd"><h2><span class="ic">${svg(IC.fut)}</span>${new Date().getFullYear()+1} roadmap</h2><button class="btn" data-act="addm">Add milestone</button></div>
+ return `<section class="card s12"><div class="hd"><h2><span class="ic">${svg(IC.fut)}</span>${PLAN_YEAR} roadmap</h2><button class="btn" data-act="addm">Add milestone</button></div>
  ${fut.length?`<div style="display:flex;flex-direction:column;gap:8px">${fut.map((m,i)=>`<div class="mrow"><input data-f="future.${i}.name" value="${esc(m.name)}" placeholder="Milestone" aria-label="Milestone name">
   <select data-f="future.${i}.lane" aria-label="Lane">${LANES.map(l=>`<option${m.lane===l?' selected':''}>${l}</option>`).join('')}</select>
   <select data-f="future.${i}.q" aria-label="Start quarter">${[1,2,3,4].map(q=>`<option value="${q}"${+m.q===q?' selected':''}>Starts Q${q}</option>`).join('')}</select>
