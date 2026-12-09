@@ -6,6 +6,6 @@
   "engines": { "node": ">=18" },
   "dependencies": {
     "google-auth-library": "9.15.0",
-    "node-ical": "0.20.1"
+    "node-ical": "0.22.1"
   }
 }
