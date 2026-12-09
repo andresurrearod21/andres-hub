@@ -116,6 +116,18 @@ details summary{cursor:pointer;font-size:12px;color:var(--mut)}
 .ai{white-space:pre-line;font-size:14px;line-height:1.55;color:var(--soft);padding:12px 14px;border-radius:12px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
 .ev{display:flex;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(var(--fg-rgb),.05);font-size:13px}
 .ev b{color:var(--accText);min-width:62px;font-weight:600;white-space:nowrap}
+.blks{display:flex;flex-direction:column;gap:6px}
+.blk{display:grid;grid-template-columns:118px minmax(0,1fr) 150px auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(var(--fg-rgb),.05);font-size:13px}
+.blk.now{box-shadow:inset 0 0 0 1px var(--acc)}
+.blk.past{opacity:.92}
+.blk .tm{color:var(--accText);font-weight:600;white-space:nowrap}
+.blk .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk select{padding:5px 6px;font-size:12px}
+.blk .acts2{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.blk .acts2 input{width:70px;padding:5px 6px;font-size:12px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(var(--fg-rgb),.07);color:var(--soft);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--mut)}.tag.nw{color:var(--accText)}
+@media(max-width:760px){.blk{grid-template-columns:1fr}.blk .ttl{white-space:normal}.blk .acts2{justify-content:flex-start}}
 .scroll{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.tbl th{color:var(--mut);font-weight:500;font-size:12px}.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl select,.tbl input{padding:5px 6px;font-size:14px}
@@ -278,7 +290,7 @@ function blank(){
   habits:['Gym','Deep work','Read','Sleep 7h+'],log:{},
   routines:DEF_ROUTINES.map(([name,cat,every])=>({id:uid(),name,cat,every,last:'',hist:[],cal:''})),
   goals:blankGoals(),vision:[],future:[],photos:{},
-  time:{acts:DEF_ACTS.map(n=>({id:uid(),name:n})),sess:[],run:null,daily:{},dayTarget:8},
+  time:{acts:DEF_ACTS.map(n=>({id:uid(),name:n})),sess:[],run:null,daily:{},dayTarget:8,plan:{},map:{},checkin:'21:00'},
   learn:{items:[],weekly:5},
   fit:{nut:{kcal:3000,p:210,c:320,f:75},meals:DEF_MEALS.map(m=>({...m})),plan:defPlan(),eaten:{},extra:{},split:{...DEF_SPLIT},gym:{},weight:[],goalW:185,sessTarget:4,ex:[]},
   fin:{sheet:SHEET_ID,goalM:5000,paid:{}},
@@ -291,7 +303,7 @@ function merge(src){
  if(Array.isArray(src.prios)&&src.prios.length===3)b.prios=src.prios;
  if(Array.isArray(src.routines))b.routines=src.routines.map(r=>({cal:'',hist:[],...r}));
  if(obj(src.goals))for(const [k] of HORIZONS){const a=src.goals[k];if(Array.isArray(a)){b.goals[k]=a.slice();while(b.goals[k].length<4)b.goals[k].push({t:'',a:'',d:false})}}
- if(obj(src.time))b.time={...b.time,...src.time};
+ if(obj(src.time)){b.time={...b.time,...src.time};for(const k of ['plan','map'])if(!obj(b.time[k]))b.time[k]={}}
  if(obj(src.learn))b.learn={...b.learn,...src.learn};
  if(obj(src.fit)){const f=src.fit;b.fit={...b.fit,...f,nut:{...b.fit.nut,...(obj(f.nut)||{})},split:{...b.fit.split,...(obj(f.split)||{})}};
   if(!Array.isArray(b.fit.meals)||!b.fit.meals.length)b.fit.meals=DEF_MEALS.map(m=>({...m}));
@@ -310,7 +322,7 @@ function merge(src){
 }
 let S=blank();
 try{const l=localStorage.getItem('andres-hub');if(l)S=merge(JSON.parse(l))}catch(e){}
-const UI={editGoal:'',gf:'',tf:'Day',route:'home',sub:{},exf:'',editR:false,editH:false,editF:false,editA:false,pday:'',fday:'',status:'Connecting…',sColor:'var(--mut)'};
+const UI={part:'',editGoal:'',gf:'',tf:'Day',route:'home',sub:{},exf:'',editR:false,editH:false,editF:false,editA:false,pday:'',fday:'',status:'Connecting…',sColor:'var(--mut)'};
 try{const t=localStorage.getItem('andres-hub-tf');if(TF.includes(t))UI.tf=t}catch(e){}
 
 /* ---------- periods & pace ---------- */
@@ -560,6 +572,7 @@ function pageHome(){
  </div>
  </section>
  ${scoreCard('s4')}
+ ${checkinHTML(true)}
  <div class="s12 row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Where you are · ${TFL[UI.tf]}</h2></div>
  ${areaTile('finances')}${areaTile('time')}${areaTile('workout')}${areaTile('habits')}${areaTile('learning')}
  ${playerCard('s4',true)}
@@ -643,17 +656,22 @@ function pageTime(){
  const perAct=(es,ee)=>S.time.acts.map(a=>[a,actHours(es,ee,x=>x===a.id)]);
  const td=perAct(t,tdE),wk=perAct(W.es,W.ee),mx=Math.max(.01,...wk.map(x=>x[1]));
  const sess=S.time.sess.filter(x=>iso(new Date(x.s))===t).sort((a,b)=>b.s-a.s);
- return header('Time','Tap an activity to start its timer. Tap again to stop.')+`<div class="grid">${banner('time')}
+ const nb=nowBlock(),nba=nb?blkAct(nb):'';
+ return header('Time','Your calendar plans the day. Run a timer anytime, and confirm the rest each night.')+`<div class="grid">${banner('time')}${checkinHTML(false)}
  <section class="card glow s12"><div class="hd"><h2>${run?`<span style="color:var(--acc)">●</span> ${esc(actName(run.a))} · <span class="num" data-live>${clock(Date.now()-run.s)}</span>`:'No timer running'}</h2>${run?`<button class="btn pri" data-tstop>${svg(IC.stop,14)} Stop</button>`:''}</div>
+ ${nb&&!(run&&run.a===nba)?`<div class="ev" style="align-items:center"><b>Now</b><span style="flex:1">${esc(nb.title)} · ${hm(nb.s)}–${hm(nb.e)}</span><button class="btn sm" data-blkrun="${esc(nb.key)}">${svg(IC.play,12)} Start timer</button></div>`:''}
  <div class="acts">${S.time.acts.map(a=>{const on=run&&run.a===a.id,h=td.find(x=>x[0].id===a.id)[1];return `<button class="act${on?' run':''}" data-tact="${esc(a.id)}" aria-pressed="${!!on}"><span class="row" style="justify-content:space-between"><span class="nm">${esc(a.name)}</span>${svg(on?IC.stop:IC.play,16)}</span><span class="big num" style="font-size:24px">${fmtDur(h*36e5)}</span><span class="sub">today</span></button>`}).join('')}</div>
  <div class="row"><button class="btn sm" data-edita aria-expanded="${UI.editA}">${UI.editA?'Done':'Edit activities'}</button></div>
  ${UI.editA?`<div class="form">${S.time.acts.map((a,i)=>`<label>Activity ${i+1}<span class="row" style="flex-wrap:nowrap;gap:6px"><input data-f="time.acts.${i}.name" value="${esc(a.name)}"><button class="x" data-del="act|${i}">Remove</button></span></label>`).join('')}<div class="w inline"><label>New activity<input id="newact" placeholder="e.g. Sales calls"></label><button class="btn" data-addact>Add</button></div></div>`:''}
  </section>
+ ${planHTML()}
  <section class="card s7"><div class="hd"><h2>This week by activity</h2><span class="sub">${n1(actHours(W.es,W.ee))} h total</span></div>${wk.map(([a,h])=>`<div class="mbar"><span>${esc(a.name)}</span><div class="bar"><i style="width:${(h/mx*100).toFixed(1)}%"></i></div><span class="num" style="text-align:right">${n1(h)} h</span></div>`).join('')}</section>
  <section class="card s5"><div class="hd"><h2>Today's sessions</h2></div>
- ${sess.length?`<ul class="hist">${sess.map(x=>`<li><span>${esc(actName(x.a))}</span><span class="num">${new Date(x.s).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · ${fmtDur((x.e||Date.now())-x.s)} ${x.e?`<button class="x" data-delsess="${x.s}" aria-label="Delete">✕</button>`:''}</span></li>`).join('')}</ul>`:'<div class="empty">No sessions yet today.</div>'}
+ ${sess.length?`<ul class="hist">${sess.map(x=>`<li><span>${esc(actName(x.a))}${x.cal?' <span class="sub">· calendar</span>':''}</span><span class="num">${new Date(x.s).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · ${fmtDur((x.e||Date.now())-x.s)} ${x.e?`<button class="x" data-delsess="${x.s}" aria-label="Delete">✕</button>`:''}</span></li>`).join('')}</ul>`:'<div class="empty">No sessions yet today.</div>'}
  <details><summary>Add time you forgot to track</summary><div class="inline" style="margin-top:8px"><label>Activity<select id="manact">${S.time.acts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label><label style="flex:0 1 100px">Minutes<input id="manmin" inputmode="numeric"></label><button class="btn" data-tman>Add</button></div></details></section>
- <section class="card s12"><div class="hd"><h2>Target</h2></div><div class="inline"><label style="flex:0 1 240px">Hours to track per working day<input inputmode="decimal" data-f="time.dayTarget" value="${esc(S.time.dayTarget)}"></label><span class="sub">Week, month and year targets follow from this (Sundays off). Your Learning activity also counts toward Learning.</span></div></section>
+ <section class="card s12"><div class="hd"><h2>Target</h2></div><div class="inline"><label style="flex:0 1 240px">Hours to track per working day<input inputmode="decimal" data-f="time.dayTarget" value="${esc(S.time.dayTarget)}"></label><span class="sub">Week, month and year targets follow from this (Sundays off). Your Learning activity also counts toward Learning.</span></div>
+ <div class="inline" style="margin-top:10px"><label style="flex:0 1 240px">Nightly check-in<input type="time" data-f="time.checkin" value="${esc(S.time.checkin||'21:00')}"></label>${'Notification' in window?(Notification.permission==='granted'&&S.time.notify?`<span class="sub">You'll get a notification at ${esc(fmt12(S.time.checkin))} while the hub is open. <button class="btn sm" data-notify="off">Turn off</button></span>`:Notification.permission==='denied'?`<span class="sub">Notifications are blocked for this site in your browser settings.</span>`:`<button class="btn sm" data-notify="on">Notify me at check-in time</button>`):''}</div>
+ <div class="sub">At this time the hub asks what you did from today's calendar. Anything you don't answer is still waiting the next time you open it.</div></section>
  ${calWeekHTML()}</div>`;
 }
 
@@ -768,7 +786,7 @@ function pageLearning(){
 
 /* ---------- connections: Supabase, calendar, sheet, Claude (via /api) ---------- */
 let SB=null,USER=null,CFG={};
-const CAL={today:{st:'idle',items:[],msg:''},week:{st:'idle',items:[],msg:''}};
+const CAL={today:{st:'idle',items:[],msg:''},week:{st:'idle',items:[],msg:''},recent:{st:'idle',items:[],msg:''}};
 const AI={st:'idle',text:'',q:''};
 async function api(path,opt={}){
  const {data}=await SB.auth.getSession();const tok=data&&data.session&&data.session.access_token;
@@ -793,13 +811,74 @@ function calWeekHTML(){
 }
 async function loadCal(){
  const n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d1=new Date(d0);d1.setDate(d0.getDate()+1);const w=period('Week'),we=new Date(w.s);we.setDate(w.s.getDate()+7);
- for(const [k,s,e] of [['today',d0,d1],['week',w.s,we]]){
+ const r0=new Date(d0);r0.setDate(d0.getDate()-3);
+ for(const [k,s,e] of [['today',d0,d1],['week',w.s,we],['recent',r0,d1]]){
   if(CAL[k].st!=='ok')CAL[k].st='loading';
   try{const j=await api(`/api/calendar?start=${encodeURIComponent(s.toISOString())}&end=${encodeURIComponent(e.toISOString())}`);CAL[k]={st:'ok',items:Array.isArray(j.items)?j.items:[],msg:''}}
   catch(err){if(CAL[k].st!=='ok')CAL[k]={st:'err',items:[],msg:err.status===501?'Add your Google Calendar iCal link (ICAL_URL) in Vercel to see your calendar.':'Calendar unavailable right now.'}}
  }
  paint();
 }
+/* ---------- calendar → time: plan, confirm, count ---------- */
+const evS=e=>e&&e.start&&e.start.dateTime?new Date(e.start.dateTime):null;
+const evE=e=>e&&e.end&&e.end.dateTime?new Date(e.end.dateTime):null;
+const hm=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function calBlocks(){
+ const seen=new Set();
+ return (CAL.recent.items||[]).map(e=>{const a=evS(e),b=evE(e);if(!a||!b||b<=a||b-a>12*36e5)return null;const key=e.start.dateTime+'|'+(e.summary||'');if(seen.has(key))return null;seen.add(key);return {key,title:e.summary||'(No title)',s:+a,e:+b,d:iso(a)}}).filter(Boolean).sort((x,y)=>x.s-y.s);
+}
+function guessAct(title){const t=title.trim().toLowerCase(),m=S.time.map||{};if(m[t]!==undefined&&(m[t]==='-'||S.time.acts.some(a=>a.id===m[t])))return m[t];const a=S.time.acts.find(a=>a.name&&t.includes(a.name.toLowerCase()));return a?a.id:''}
+function blkAct(b){const p=S.time.plan[b.key];return p&&p.a!==undefined&&(p.a==='-'||S.time.acts.some(a=>a.id===p.a))?p.a:guessAct(b.title)}
+function timerMs(b){let ms=0;const now=Date.now();for(const x of S.time.sess){if(x.cal)continue;ms+=Math.max(0,Math.min(x.e||now,b.e)-Math.max(x.s,b.s))}if(S.time.run)ms+=Math.max(0,Math.min(now,b.e)-Math.max(S.time.run.s,b.s));return ms}
+function answerBlk(key,st,min){
+ const b=calBlocks().find(x=>x.key===key);if(!b)return false;
+ const a=blkAct(b);if(st!=='skip'&&!a)return false;
+ S.time.sess=S.time.sess.filter(x=>x.cal!==key);
+ const p=S.time.plan[key]={...(S.time.plan[key]||{}),st,d:b.d,a,min:st==='part'?min:undefined,ms:0};
+ if(st!=='skip'&&a!=='-'){const want=st==='part'?Math.max(0,min||0)*6e4:b.e-b.s,add=Math.max(0,want-timerMs(b));p.ms=add;if(add>=6e4)S.time.sess.push({a,s:b.s,e:b.s+add,cal:key})}
+ return true;
+}
+function checkinDue(){const [h,m]=String(S.time.checkin||'21:00').split(':').map(Number),d=new Date();d.setHours(h||21,m||0,0,0);return Date.now()>=+d}
+function pendingBlocks(){const now=Date.now(),t=today(),due=checkinDue();return calBlocks().filter(b=>b.e<=now&&!(S.time.plan[b.key]||{}).st&&blkAct(b)!=='-'&&(b.d<t||(b.d===t&&due)))}
+function actOpts(sel){return `<option value=""${sel?'':' selected'}>Pick activity</option>`+S.time.acts.map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(a.name)}</option>`).join('')+`<option value="-"${sel==='-'?' selected':''}>Not work, don't track</option>`}
+function blkRow(b){
+ const now=Date.now(),p=S.time.plan[b.key]||{},a=blkAct(b),tm=timerMs(b),dur=b.e-b.s,live=b.s<=now&&now<b.e,k=esc(b.key);
+ let right;
+ if(a==='-')right=`<span class="tag no">Not tracked</span>`;
+ else if(p.st==='skip')right=`<span class="tag no">Didn't do${tm>=6e4?` · timer ${fmtDur(tm)}`:''}</span><button class="btn sm" data-blkundo="${k}">Change</button>`;
+ else if(p.st)right=`<span class="tag ok">✓ ${fmtDur((p.ms||0)+tm)} counted</span><button class="btn sm" data-blkundo="${k}">Change</button>`;
+ else if(now<b.s)right=`<span class="tag">Upcoming · ${fmtDur(dur)}</span>`;
+ else if(UI.part===b.key)right=`<input id="pm-${k}" inputmode="numeric" placeholder="min" aria-label="Minutes you worked on ${esc(b.title)}"><button class="btn sm pri" data-blkpart="${k}">Save</button><button class="btn sm" data-blkpartx>Cancel</button>`;
+ else right=`${live?`<span class="tag nw">Now${tm>=6e4?` · timer ${fmtDur(tm)}`:''}</span>${S.time.run?'':`<button class="btn sm" data-blkrun="${k}">${svg(IC.play,12)} Timer</button>`}`:tm>=6e4?`<span class="tag">timer ${fmtDur(tm)}</span>`:''}<button class="btn sm pri" data-blkdo="${k}">${live?'Did it':'✓ Did it'}</button><button class="btn sm" data-blkpartopen="${k}">Partly</button><button class="btn sm" data-blkskip="${k}">✗ Didn't</button>`;
+ return `<div class="blk${live?' now':now>=b.e?' past':''}"><span class="tm">${hm(b.s)}–${hm(b.e)}</span><span class="ttl" title="${esc(b.title)}">${esc(b.title)}</span><select data-blkact="${k}" aria-label="Activity for ${esc(b.title)}">${actOpts(a)}</select><div class="acts2">${right}</div></div>`;
+}
+const dayLabel=d=>d===today()?'Today':d===addDays(today(),-1)?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+function checkinHTML(home){
+ const pend=pendingBlocks();if(!pend.length)return '';
+ const hrs=pend.reduce((a,b)=>a+(b.e-b.s),0);
+ if(home)return `<section class="card glow s12" aria-label="Close out your day"><div class="hd"><h2>Close out your day</h2><a class="btn sm pri" href="#time">Review ${pend.length} block${pend.length===1?'':'s'}</a></div><div class="sub">Did you do what your calendar planned? ${fmtDur(hrs)} is waiting to be confirmed. Only what you confirm counts toward your hours.</div></section>`;
+ const days=[...new Set(pend.map(b=>b.d))];
+ return `<section class="card glow s12" aria-label="Close out your day"><div class="hd"><h2>Close out your day</h2><span class="sub">${pend.length} block${pend.length===1?'':'s'} · ${fmtDur(hrs)} planned</span></div>
+ <div class="sub">Did you work on these? Tap ✓ to count the block, Partly to enter the minutes you did, or ✗ if you didn't. Time your timer already tracked in a block is never counted twice.</div>
+ ${days.map(d=>`<div class="lab" style="margin-top:6px">${dayLabel(d)}</div><div class="blks">${pend.filter(b=>b.d===d).map(blkRow).join('')}</div>`).join('')}
+ <div class="row" style="justify-content:flex-end"><button class="btn sm" data-blkrest>Mark the rest as didn't do</button></div></section>`;
+}
+function planHTML(){
+ const c=CAL.recent,b0=calBlock(c,'Nothing on your calendar today.');
+ const t=today(),list=b0?[]:calBlocks().filter(b=>b.d===t);
+ const done=list.reduce((a,b)=>{const p=S.time.plan[b.key]||{};return a+(p.st&&p.st!=='skip'?(p.ms||0)+timerMs(b):0)},0),plan=list.filter(b=>blkAct(b)!=='-').reduce((a,b)=>a+(b.e-b.s),0);
+ return `<section class="card s12" aria-label="Today's plan from your calendar"><div class="hd"><h2>Today's plan</h2>${list.length?`<span class="sub">${fmtDur(plan)} planned · ${fmtDur(done)} confirmed</span>`:''}</div>
+ ${b0||(list.length?`<div class="blks">${list.map(blkRow).join('')}</div><div class="sub">From your Google Calendar. Pick the activity once per event name and the hub remembers it. Answer as each block ends, or all at once tonight at ${esc(fmt12(S.time.checkin))}.</div>`:`<div class="empty">No timed events on your calendar today. All-day events aren't counted.</div>`)}</section>`;
+}
+const fmt12=v=>{const [h,m]=String(v||'21:00').split(':').map(Number),d=new Date();d.setHours(h||0,m||0,0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+function nowBlock(){const n=Date.now();return calBlocks().find(b=>b.s<=n&&n<b.e&&blkAct(b)!=='-')}
+/* nightly reminder while the hub is open */
+function nightNotify(){
+ try{if(!('Notification' in window)||Notification.permission!=='granted'||!S.time.notify)return;const k='andres-hub-checkin-'+today();if(localStorage.getItem(k)||!checkinDue())return;const n=pendingBlocks().length;if(!n)return;localStorage.setItem(k,'1');
+  const no=new Notification('Close out your day',{body:`${n} calendar block${n===1?'':'s'} to confirm in your hub.`});no.onclick=()=>{window.focus();location.hash='time';no.close()}}catch(e){}
+}
+setInterval(nightNotify,60000);
+setInterval(()=>{if(UI.route==='time'||UI.route==='home')paint()},60000);
 /* routines → calendar file (.ics) */
 function icsFor(list){
  const st=d=>d.replace(/-/g,''),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',clean=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
@@ -874,6 +953,7 @@ function prune(){
  const cut=Date.now()-120*864e5;const keep=[];
  for(const x of S.time.sess){if(x.e&&x.s<cut){const d=iso(new Date(x.s));S.time.daily[d]=S.time.daily[d]||{};S.time.daily[d][x.a]=(S.time.daily[d][x.a]||0)+(x.e-x.s)}else keep.push(x)}
  S.time.sess=keep;
+ const pc=addDays(today(),-21);for(const k in S.time.plan)if((S.time.plan[k].d||'')<pc)delete S.time.plan[k];
 }
 function save(){try{checkGame()}catch(e){}try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(e){}if(!USER)return;clearTimeout(saveT);saveT=setTimeout(flush,700);setStatus('Saving…','var(--mut)')}
 async function flush(){
@@ -954,7 +1034,15 @@ app.addEventListener('click',async e=>{
  if(D.edita!==undefined){UI.editA=!UI.editA;render();return}
  if(D.addact!==undefined){const n=val('newact').trim();if(!n)return;S.time.acts.push({id:uid(),name:n});render();save();return}
  if(D.tman!==undefined){const m=parseFloat(val('manmin'));if(!(m>0))return;const e2=Date.now();S.time.sess.push({a:val('manact'),s:e2-m*6e4,e:e2});render();save();return}
- if(D.delsess){S.time.sess=S.time.sess.filter(x=>String(x.s)!==D.delsess);render();save();return}
+ if(D.delsess){const x=S.time.sess.find(x=>String(x.s)===D.delsess);if(x&&x.cal&&S.time.plan[x.cal])delete S.time.plan[x.cal].st;S.time.sess=S.time.sess.filter(x=>String(x.s)!==D.delsess);render();save();return}
+ if(D.blkdo||D.blkskip){const k=D.blkdo||D.blkskip;if(!answerBlk(k,D.blkdo?'done':'skip')){toast('<span>Pick an activity for this block first</span>');return}UI.part='';render();save();return}
+ if(D.blkpartopen){UI.part=D.blkpartopen;render();const i=document.getElementById('pm-'+D.blkpartopen);if(i)i.focus();return}
+ if(D.blkpartx!==undefined){UI.part='';render();return}
+ if(D.blkpart){const m=parseFloat(val('pm-'+D.blkpart));if(!(m>=0))return;if(!answerBlk(D.blkpart,'part',m)){toast('<span>Pick an activity for this block first</span>');return}UI.part='';render();save();return}
+ if(D.blkundo){S.time.sess=S.time.sess.filter(x=>x.cal!==D.blkundo);if(S.time.plan[D.blkundo]){delete S.time.plan[D.blkundo].st;S.time.plan[D.blkundo].ms=0}render();save();return}
+ if(D.blkrest!==undefined){if(b.textContent!=='Confirm: none of these happened'){b.textContent='Confirm: none of these happened';return}for(const x of pendingBlocks())answerBlk(x.key,'skip');render();save();return}
+ if(D.blkrun){const bl=calBlocks().find(x=>x.key===D.blkrun);if(!bl)return;const a=blkAct(bl);if(!a||a==='-'){toast('<span>Pick an activity for this block first</span>');return}stopTimer();S.time.run={a,s:Date.now()};render();save();return}
+ if(D.notify){if(D.notify==='off'){S.time.notify=false;render();save();return}try{const r=await Notification.requestPermission();S.time.notify=r==='granted'}catch(x){}render();save();return}
  /* workout */
  if(D.eat){const d=today(),L=new Set(S.fit.eaten[d]||[]);L.has(D.eat)?L.delete(D.eat):L.add(D.eat);S.fit.eaten[d]=[...L];render();save();return}
  if(D.addextra!==undefined){const m=mealById(val('xsel'));if(!m)return;const d=today();(S.fit.extra[d]=S.fit.extra[d]||[]).push({n:m.name,k:+m.k||0,p:+m.p||0,c:+m.c||0,f:+m.f||0});render();save();return}
@@ -995,6 +1083,8 @@ app.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.prio!==undefined){dayCheck();S.prios[+t.dataset.prio].d=t.checked;S.game.prioLog[today()]=S.prios.filter(p=>p.t&&p.d).length;if(t.checked)toast('<strong class="num" style="color:var(--warn)">+10 XP</strong><span>Priority done</span>');render();save();return}
  if(t.dataset.gdone){const [k,i]=t.dataset.gdone.split('|');S.goals[k][+i].d=t.checked;render();save();return}
+ if(t.dataset.blkact){const key=t.dataset.blkact,bl=calBlocks().find(x=>x.key===key);if(!bl)return;const v=t.value;S.time.map[bl.title.trim().toLowerCase()]=v;const p=S.time.plan[key]=S.time.plan[key]||{d:bl.d};p.a=v;
+  if(p.st&&p.st!=='skip'){if(v==='-'||!v){S.time.sess=S.time.sess.filter(x=>x.cal!==key);delete p.st}else answerBlk(key,p.st,p.min)}render();save();return}
  if(t.dataset.f){setPath(t.dataset.f,t.type==='range'?+t.value:t.value);if(t.dataset.f.startsWith('prios'))S.prioDate=S.prioDate||today();save();const typing=t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!['checkbox','range','date','month'].includes(t.type));if(typing)setTimeout(paint,0);else render()}
 });
 app.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('gt'))fitText(t);if(t.dataset.f&&t.type!=='range'&&t.tagName!=='SELECT'){setPath(t.dataset.f,t.value);save()}});

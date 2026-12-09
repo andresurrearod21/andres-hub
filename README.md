@@ -63,3 +63,7 @@ In the Claude version, open **Goals → Backup → Copy backup to clipboard**. I
 - The anon key is meant to be public. Row level security means each signed-in user can only read and write their own row and their own photo folder.
 - Photos are stored in a public bucket under random file names. Anyone with an exact photo URL can open it, but the URLs can't be guessed.
 - Your data lives in one JSON row. Time sessions older than 120 days are rolled into daily totals so the row stays small.
+
+## Calendar → Time
+
+The Time tab shows today's timed calendar events as **Today's plan**. Each event gets an activity (picked once per event name, then remembered). When a block ends you can mark it **Did it**, **Partly** (enter minutes) or **Didn't**. At the nightly check-in time (default 9 PM, set under Target) a **Close out your day** card appears on Home and Time with every unanswered block from the last few days. Only confirmed time counts toward your hours, and time a timer already tracked inside a block is never counted twice. Events picked as "Not work" are never asked about.
