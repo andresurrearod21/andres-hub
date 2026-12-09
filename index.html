@@ -558,8 +558,6 @@ function pageHome(){
   <div class="chips">${S.habits.map((h,i)=>`<button class="chip" data-hab="${t}" data-hi="${i}" aria-pressed="${done.includes(h)}">${done.includes(h)?'✓ ':''}${esc(h)}</button>`).join('')||'<div class="empty">Add habits in the Habits tab.</div>'}</div></div>
   <div style="display:flex;flex-direction:column;gap:8px"><div class="lab">Calendar</div><div id="sched" style="display:flex;flex-direction:column;gap:6px">${schedHTML()}</div></div>
  </div>
- <form id="askf" class="row" style="flex-wrap:nowrap" autocomplete="off"><label for="askq" style="position:absolute;left:-9999px">Ask your hub</label><input id="askq" placeholder="Ask your hub — “Am I on track this week?”" value="${esc(AI.q)}"><button class="btn pri" type="submit">Ask</button><button class="btn" type="button" data-brief>Daily brief</button></form>
- <div id="aiout" class="ai"${AI.text?'':' hidden'} aria-live="polite">${esc(AI.text)}</div>
  </section>
  ${scoreCard('s4')}
  <div class="s12 row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Where you are · ${TFL[UI.tf]}</h2></div>
