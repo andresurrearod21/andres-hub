@@ -265,7 +265,8 @@ const DEF_MEALS=[
  {id:'m-shake',name:'Protein shake',k:120,p:24,c:3,f:2,notes:'One scoop whey with water.'}];
 function defPlan(){const rot={Mon:'m-beef',Tue:'m-beef',Wed:'m-chicken',Thu:'m-chicken',Fri:'m-steak',Sat:'m-steak',Sun:'m-salmon'};return Object.fromEntries(DAYS.map(d=>[d,{'Breakfast':'m-bfast','AM Snack':'m-yog','Lunch':rot[d],'PM Snack':'m-banana','Dinner':rot[d],'Post-Workout':'m-shake'}]))}
 const DEF_SPLIT={Mon:'Push',Tue:'Pull',Wed:'Legs',Thu:'Push',Fri:'Pull',Sat:'Legs',Sun:'Rest'};
-const DEF_ACTS=['Deep work','Alora','AG Visuals','Learning','Gym','Admin'];
+const DEF_ACTS=['Deep work','Alora','AG Visuals','Learning','Gym','Admin','Routines'];
+const ROUTINE_EVENTS=['morning routine','lunch','wind down','wind-down','winddown'];
 const SHEET_ID='1WKk2JWu3tTC0ZcwnUIdo6gna3r8P3XGHQumPKTVw2jE';
 
 /* ---------- helpers ---------- */
@@ -304,6 +305,7 @@ function merge(src){
  if(Array.isArray(src.routines))b.routines=src.routines.map(r=>({cal:'',hist:[],...r}));
  if(obj(src.goals))for(const [k] of HORIZONS){const a=src.goals[k];if(Array.isArray(a)){b.goals[k]=a.slice();while(b.goals[k].length<4)b.goals[k].push({t:'',a:'',d:false})}}
  if(obj(src.time)){b.time={...b.time,...src.time};for(const k of ['plan','map'])if(!obj(b.time[k]))b.time[k]={}}
+ if(Array.isArray(b.time.acts)&&!b.time.acts.some(a=>String(a.name).trim().toLowerCase()==='routines'))b.time.acts.push({id:uid(),name:'Routines'});
  if(obj(src.learn))b.learn={...b.learn,...src.learn};
  if(obj(src.fit)){const f=src.fit;b.fit={...b.fit,...f,nut:{...b.fit.nut,...(obj(f.nut)||{})},split:{...b.fit.split,...(obj(f.split)||{})}};
   if(!Array.isArray(b.fit.meals)||!b.fit.meals.length)b.fit.meals=DEF_MEALS.map(m=>({...m}));
@@ -827,7 +829,8 @@ function calBlocks(){
  const seen=new Set();
  return (CAL.recent.items||[]).map(e=>{const a=evS(e),b=evE(e);if(!a||!b||b<=a||b-a>12*36e5)return null;const key=e.start.dateTime+'|'+(e.summary||'');if(seen.has(key))return null;seen.add(key);return {key,title:e.summary||'(No title)',s:+a,e:+b,d:iso(a)}}).filter(Boolean).sort((x,y)=>x.s-y.s);
 }
-function guessAct(title){const t=title.trim().toLowerCase(),m=S.time.map||{};if(m[t]!==undefined&&(m[t]==='-'||S.time.acts.some(a=>a.id===m[t])))return m[t];const a=S.time.acts.find(a=>a.name&&t.includes(a.name.toLowerCase()));return a?a.id:''}
+const routinesAct=()=>S.time.acts.find(a=>String(a.name).trim().toLowerCase()==='routines');
+function guessAct(title){const t=title.trim().toLowerCase(),m=S.time.map||{};if(ROUTINE_EVENTS.some(w=>t.includes(w))){const r=routinesAct();if(r)return r.id}if(m[t]!==undefined&&(m[t]==='-'||S.time.acts.some(a=>a.id===m[t])))return m[t];const a=S.time.acts.find(a=>a.name&&t.includes(a.name.toLowerCase()));return a?a.id:''}
 function blkAct(b){const p=S.time.plan[b.key];return p&&p.a!==undefined&&(p.a==='-'||S.time.acts.some(a=>a.id===p.a))?p.a:guessAct(b.title)}
 function timerMs(b){let ms=0;const now=Date.now();for(const x of S.time.sess){if(x.cal)continue;ms+=Math.max(0,Math.min(x.e||now,b.e)-Math.max(x.s,b.s))}if(S.time.run)ms+=Math.max(0,Math.min(now,b.e)-Math.max(S.time.run.s,b.s));return ms}
 function answerBlk(key,st,min){
