@@ -266,7 +266,7 @@ const DEF_MEALS=[
 function defPlan(){const rot={Mon:'m-beef',Tue:'m-beef',Wed:'m-chicken',Thu:'m-chicken',Fri:'m-steak',Sat:'m-steak',Sun:'m-salmon'};return Object.fromEntries(DAYS.map(d=>[d,{'Breakfast':'m-bfast','AM Snack':'m-yog','Lunch':rot[d],'PM Snack':'m-banana','Dinner':rot[d],'Post-Workout':'m-shake'}]))}
 const DEF_SPLIT={Mon:'Push',Tue:'Pull',Wed:'Legs',Thu:'Push',Fri:'Pull',Sat:'Legs',Sun:'Rest'};
 const DEF_ACTS=['Deep work','Alora','AG Visuals','Learning','Gym','Admin','Routines'];
-const ROUTINE_EVENTS=['morning routine','lunch','wind down','wind-down','winddown'];
+const DEF_RULES=[['morning routine','Routines'],['lunch','Routines'],['wind down','Routines'],['wind-down','Routines'],['sleep','Routines'],['meal break','Routines'],['cold call','Deep work'],['ag growth','Deep work']];
 const SHEET_ID='1WKk2JWu3tTC0ZcwnUIdo6gna3r8P3XGHQumPKTVw2jE';
 
 /* ---------- helpers ---------- */
@@ -291,12 +291,13 @@ function blank(){
   habits:['Gym','Deep work','Read','Sleep 7h+'],log:{},
   routines:DEF_ROUTINES.map(([name,cat,every])=>({id:uid(),name,cat,every,last:'',hist:[],cal:''})),
   goals:blankGoals(),vision:[],future:[],photos:{},
-  time:{acts:DEF_ACTS.map(n=>({id:uid(),name:n})),sess:[],run:null,daily:{},dayTarget:8,plan:{},map:{},checkin:'21:00'},
+  time:{acts:DEF_ACTS.map(n=>({id:uid(),name:n})),sess:[],run:null,daily:{},dayTarget:8,plan:{},map:{},checkin:'21:00',rules:null},
   learn:{items:[],weekly:5},
   fit:{nut:{kcal:3000,p:210,c:320,f:75},meals:DEF_MEALS.map(m=>({...m})),plan:defPlan(),eaten:{},extra:{},split:{...DEF_SPLIT},gym:{},weight:[],goalW:185,sessTarget:4,ex:[]},
   fin:{sheet:SHEET_ID,goalM:5000,paid:{}},
   game:{level:0,seen:{},prioLog:{}}};
 }
+function seedRules(acts){const by=n=>(acts||[]).find(a=>String(a.name).trim().toLowerCase()===n.toLowerCase());return DEF_RULES.map(([w,n])=>{const a=by(n);return a?{w,a:a.id}:null}).filter(Boolean)}
 function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:null}
 function merge(src){
  const b=blank();if(!obj(src))return b;
@@ -306,6 +307,9 @@ function merge(src){
  if(obj(src.goals))for(const [k] of HORIZONS){const a=src.goals[k];if(Array.isArray(a)){b.goals[k]=a.slice();while(b.goals[k].length<4)b.goals[k].push({t:'',a:'',d:false})}}
  if(obj(src.time)){b.time={...b.time,...src.time};for(const k of ['plan','map'])if(!obj(b.time[k]))b.time[k]={}}
  if(Array.isArray(b.time.acts)&&!b.time.acts.some(a=>String(a.name).trim().toLowerCase()==='routines'))b.time.acts.push({id:uid(),name:'Routines'});
+ if(!Array.isArray(b.time.rules))b.time.rules=seedRules(b.time.acts);
+ else{const have=new Set(b.time.rules.map(r=>r.w));for(const r of seedRules(b.time.acts))if(!have.has(r.w)&&!(b.time.rulesSeen||[]).includes(r.w))b.time.rules.push(r)}
+ b.time.rulesSeen=[...new Set([...(b.time.rulesSeen||[]),...DEF_RULES.map(r=>r[0])])];
  if(obj(src.learn))b.learn={...b.learn,...src.learn};
  if(obj(src.fit)){const f=src.fit;b.fit={...b.fit,...f,nut:{...b.fit.nut,...(obj(f.nut)||{})},split:{...b.fit.split,...(obj(f.split)||{})}};
   if(!Array.isArray(b.fit.meals)||!b.fit.meals.length)b.fit.meals=DEF_MEALS.map(m=>({...m}));
@@ -673,7 +677,11 @@ function pageTime(){
  <details><summary>Add time you forgot to track</summary><div class="inline" style="margin-top:8px"><label>Activity<select id="manact">${S.time.acts.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label><label style="flex:0 1 100px">Minutes<input id="manmin" inputmode="numeric"></label><button class="btn" data-tman>Add</button></div></details></section>
  <section class="card s12"><div class="hd"><h2>Target</h2></div><div class="inline"><label style="flex:0 1 240px">Hours to track per working day<input inputmode="decimal" data-f="time.dayTarget" value="${esc(S.time.dayTarget)}"></label><span class="sub">Week, month and year targets follow from this (Sundays off). Your Learning activity also counts toward Learning.</span></div>
  <div class="inline" style="margin-top:10px"><label style="flex:0 1 240px">Nightly check-in<input type="time" data-f="time.checkin" value="${esc(S.time.checkin||'21:00')}"></label>${'Notification' in window?(Notification.permission==='granted'&&S.time.notify?`<span class="sub">You'll get a notification at ${esc(fmt12(S.time.checkin))} while the hub is open. <button class="btn sm" data-notify="off">Turn off</button></span>`:Notification.permission==='denied'?`<span class="sub">Notifications are blocked for this site in your browser settings.</span>`:`<button class="btn sm" data-notify="on">Notify me at check-in time</button>`):''}</div>
- <div class="sub">At this time the hub asks what you did from today's calendar. Anything you don't answer is still waiting the next time you open it.</div></section>
+ <div class="sub">At this time the hub asks what you did from today's calendar. Anything you don't answer is still waiting the next time you open it.</div>
+ <div class="lab" style="margin-top:12px">Auto-assign by event name</div>
+ <div class="sub">If a calendar event's name contains the word, it always goes to that activity.</div>
+ <div class="chips" style="margin-top:6px">${(S.time.rules||[]).map((r,i)=>`<span class="tag" style="display:inline-flex;gap:6px;align-items:center">“${esc(r.w)}” → ${esc(r.a==='-'?'Not work':actName(r.a))}<button class="x" data-delrule="${i}" aria-label="Remove rule ${esc(r.w)}">✕</button></span>`).join('')||'<span class="sub">No rules yet.</span>'}</div>
+ <div class="inline" style="margin-top:8px"><label style="flex:1 1 180px">Word in the event name<input id="rulew" placeholder="e.g. cold call"></label><label style="flex:1 1 180px">Activity<select id="rulea">${actOpts('').replace('<option value="" selected>Pick activity</option>','')}</select></label><button class="btn" data-addrule>Add rule</button></div></section>
  ${calWeekHTML()}</div>`;
 }
 
@@ -829,8 +837,8 @@ function calBlocks(){
  const seen=new Set();
  return (CAL.recent.items||[]).map(e=>{const a=evS(e),b=evE(e);if(!a||!b||b<=a||b-a>12*36e5)return null;const key=e.start.dateTime+'|'+(e.summary||'');if(seen.has(key))return null;seen.add(key);return {key,title:e.summary||'(No title)',s:+a,e:+b,d:iso(a)}}).filter(Boolean).sort((x,y)=>x.s-y.s);
 }
-const routinesAct=()=>S.time.acts.find(a=>String(a.name).trim().toLowerCase()==='routines');
-function guessAct(title){const t=title.trim().toLowerCase(),m=S.time.map||{};if(ROUTINE_EVENTS.some(w=>t.includes(w))){const r=routinesAct();if(r)return r.id}if(m[t]!==undefined&&(m[t]==='-'||S.time.acts.some(a=>a.id===m[t])))return m[t];const a=S.time.acts.find(a=>a.name&&t.includes(a.name.toLowerCase()));return a?a.id:''}
+function ruleAct(t){if(!Array.isArray(S.time.rules))S.time.rules=seedRules(S.time.acts);const rs=(S.time.rules||[]).filter(r=>r.w&&t.includes(r.w.toLowerCase())&&(r.a==='-'||S.time.acts.some(a=>a.id===r.a))).sort((x,y)=>y.w.length-x.w.length);return rs.length?rs[0].a:''}
+function guessAct(title){const t=title.trim().toLowerCase(),m=S.time.map||{};const ra=ruleAct(t);if(ra)return ra;if(m[t]!==undefined&&(m[t]==='-'||S.time.acts.some(a=>a.id===m[t])))return m[t];const a=S.time.acts.find(a=>a.name&&t.includes(a.name.toLowerCase()));return a?a.id:''}
 function blkAct(b){const p=S.time.plan[b.key];return p&&p.a!==undefined&&(p.a==='-'||S.time.acts.some(a=>a.id===p.a))?p.a:guessAct(b.title)}
 function timerMs(b){let ms=0;const now=Date.now();for(const x of S.time.sess){if(x.cal)continue;ms+=Math.max(0,Math.min(x.e||now,b.e)-Math.max(x.s,b.s))}if(S.time.run)ms+=Math.max(0,Math.min(now,b.e)-Math.max(S.time.run.s,b.s));return ms}
 function answerBlk(key,st,min){
@@ -1045,6 +1053,8 @@ app.addEventListener('click',async e=>{
  if(D.blkundo){S.time.sess=S.time.sess.filter(x=>x.cal!==D.blkundo);if(S.time.plan[D.blkundo]){delete S.time.plan[D.blkundo].st;S.time.plan[D.blkundo].ms=0}render();save();return}
  if(D.blkrest!==undefined){if(b.textContent!=='Confirm: none of these happened'){b.textContent='Confirm: none of these happened';return}for(const x of pendingBlocks())answerBlk(x.key,'skip');render();save();return}
  if(D.blkrun){const bl=calBlocks().find(x=>x.key===D.blkrun);if(!bl)return;const a=blkAct(bl);if(!a||a==='-'){toast('<span>Pick an activity for this block first</span>');return}stopTimer();S.time.run={a,s:Date.now()};render();save();return}
+ if(D.addrule!==undefined){const w=val('rulew').trim().toLowerCase(),a=val('rulea');if(!w||!a)return;S.time.rules=(S.time.rules||[]).filter(r=>r.w!==w);S.time.rules.push({w,a});render();save();return}
+ if(D.delrule!==undefined){S.time.rules.splice(+D.delrule,1);render();save();return}
  if(D.notify){if(D.notify==='off'){S.time.notify=false;render();save();return}try{const r=await Notification.requestPermission();S.time.notify=r==='granted'}catch(x){}render();save();return}
  /* workout */
  if(D.eat){const d=today(),L=new Set(S.fit.eaten[d]||[]);L.has(D.eat)?L.delete(D.eat):L.add(D.eat);S.fit.eaten[d]=[...L];render();save();return}
