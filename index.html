@@ -327,7 +327,18 @@ function merge(src){
  return b;
 }
 let S=blank();
-try{const l=localStorage.getItem('andres-hub');if(l)S=merge(JSON.parse(l))}catch(e){}
+/* What this device last had, read before anything can touch it. Kept aside if it holds real info. */
+const REC_KEY='andres-hub-recover';let REC=null,recKept=false,recDone=false;
+function richness(o){if(!obj(o))return 0;const A=x=>Array.isArray(x)?x:[],K=x=>obj(x)?Object.keys(x).length:0;let n=0;
+ const G=obj(o.goals)||{};for(const k in G)n+=A(G[k]).filter(g=>g&&g.t).length;
+ const T=obj(o.time)||{},F=obj(o.fit)||{};
+ return n+A(o.prios).filter(x=>x&&x.t).length+A(o.vision).length+A(o.future).length+K(o.log)+K(o.photos)+A(T.sess).length+K(T.daily)+A((obj(o.learn)||{}).items).length+K(F.eaten)+K(F.extra)+K(F.gym)+A(F.weight).length+A(F.ex).length+A(o.routines).filter(x=>x&&x.last).length}
+try{
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+ const cur=read('andres-hub'),kept=read(REC_KEY);
+ recKept=richness(kept)>0&&richness(kept)>=richness(cur);REC=recKept?kept:cur;
+ if(!richness(REC))REC=null;
+}catch(e){}
 const UI={part:'',editGoal:'',gf:'',tf:'Day',route:'home',sub:{},exf:'',editR:false,editH:false,editF:false,editA:false,pday:'',fday:'',status:'Connecting…',sColor:'var(--mut)'};
 try{const t=localStorage.getItem('andres-hub-tf');if(TF.includes(t))UI.tf=t}catch(e){}
 
@@ -944,9 +955,10 @@ async function ask(q,brief){
 
 /* ---------- render ---------- */
 function render(){
+ if(!loaded){document.getElementById('app').innerHTML=loadingHTML();return}
  document.getElementById('rail').innerHTML=`<div class="logo" aria-hidden="true">A</div>`+NAV.map(([id,l,ic])=>`<a href="#${id}"${UI.route===id?' aria-current="page"':''}><span class="i">${svg(ic)}</span>${l}</a>`).join('')+(CFG.requireLogin?`<button class="btn sm" data-signout style="margin-top:auto;flex:none">Sign out</button>`:'');
  const r=UI.route;
- document.getElementById('app').innerHTML=r==='home'?pageHome():r==='goals'?pageGoals():r==='finances'?pageFinances():r==='time'?pageTime():r==='workout'?pageWorkout():r==='habits'?pageHabits():pageLearning();
+ document.getElementById('app').innerHTML=recoverHTML()+(r==='home'?pageHome():r==='goals'?pageGoals():r==='finances'?pageFinances():r==='time'?pageTime():r==='workout'?pageWorkout():r==='habits'?pageHabits():pageLearning());
  fitAll();
 }
 function fitText(el){el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}
@@ -966,23 +978,49 @@ function prune(){
  S.time.sess=keep;
  const pc=addDays(today(),-21);for(const k in S.time.plan)if((S.time.plan[k].d||'')<pc)delete S.time.plan[k];
 }
-function save(){try{checkGame()}catch(e){}try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(e){}if(!USER)return;clearTimeout(saveT);saveT=setTimeout(flush,700);setStatus('Saving…','var(--mut)')}
+/* Rule: nothing is ever saved (here or online) until the real data has loaded. */
+let retryT=null,live=false;
+function save(){if(!loaded||!USER)return;try{checkGame()}catch(e){}try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,700);setStatus('Saving…','var(--mut)')}
 async function flush(){
- saveT=null;if(!USER)return;if(writing){again=true;return}writing=true;
- const body=JSON.parse(JSON.stringify(S));lastRemote=JSON.stringify(body);
- const {error}=await SB.from('hub_state').upsert({id:USER.id,data:body,updated_at:new Date().toISOString()});
- setStatus(error?'Not saved yet — will retry on next change':'Saved · synced',error?'var(--bad)':'var(--ok)');
- writing=false;if(again){again=false;flush()}
+ saveT=null;if(!USER||!loaded)return;if(writing){again=true;return}writing=true;
+ const body=JSON.parse(JSON.stringify(S));let error=null;
+ try{({error}=await SB.from('hub_state').upsert({id:USER.id,data:body,updated_at:new Date().toISOString()}))}catch(e){error=e}
+ if(!error){lastRemote=JSON.stringify(body);if(recDone){recDone=false;try{localStorage.removeItem(REC_KEY)}catch(e){}}}
+ setStatus(error?'Not saved yet — retrying':'Saved · synced',error?'var(--bad)':'var(--ok)');
+ writing=false;if(again){again=false;flush()}else if(error&&!saveT)saveT=setTimeout(flush,5000);
+}
+async function pull(){
+ try{const {data,error}=await SB.from('hub_state').select('data').eq('id',USER.id).maybeSingle();return {data,error}}catch(e){return {error:e}}
 }
 async function startSync(){
- const {data,error}=await SB.from('hub_state').select('data').eq('id',USER.id).maybeSingle();
- if(error){setStatus('Sync failed — saved on this device','var(--bad)');return}
- if(data&&data.data){S=merge(data.data);lastRemote=JSON.stringify(data.data)}else{await flush()}
- loaded=true;dayCheck();setStatus('Saved · synced','var(--ok)');paint();
+ clearTimeout(retryT);
+ const {data,error}=await pull();
+ if(error){setStatus("Can't reach your data — retrying",'var(--bad)');UI.loadErr=true;if(!loaded)render();return new Promise(ok=>{retryT=setTimeout(()=>startSync().then(ok),4000)})}
+ const had=!!(data&&data.data);
+ if(had){S=merge(data.data);lastRemote=JSON.stringify(data.data)}else S=blank();
+ /* Offer this device's copy only when the online one has clearly lost info (less than half), not for ordinary deletions. */
+ if(REC&&richness(S)<richness(REC)*(recKept?1:.5)){try{localStorage.setItem(REC_KEY,JSON.stringify(REC))}catch(e){}}
+ else{if(recKept)try{localStorage.removeItem(REC_KEY)}catch(e){}REC=null}
+ loaded=true;UI.loadErr=false;if(!had)await flush();
+ dayCheck();setStatus('Saved · synced','var(--ok)');paint();
+ if(live)return;live=true;
  SB.channel('hub-'+USER.id).on('postgres_changes',{event:'*',schema:'public',table:'hub_state',filter:`id=eq.${USER.id}`},p=>{
-  const d=p.new&&p.new.data;if(!d||saveT||writing)return;const s=JSON.stringify(d);if(s===lastRemote)return;lastRemote=s;S=merge(d);dayCheck();paint();
+  const d=p.new&&p.new.data;if(d)takeRemote(d);
  }).subscribe();
+ document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||saveT||writing)return;const r=await pull();if(!r.error&&r.data&&r.data.data)takeRemote(r.data.data)});
 }
+function takeRemote(d){if(saveT||writing)return;const s=JSON.stringify(d);if(s===lastRemote)return;lastRemote=s;S=merge(d);dayCheck();paint()}
+function loadingHTML(){return `<div class="empty" role="status" style="margin:14vh auto;max-width:460px;text-align:center"><h2 style="margin:0 0 8px">${UI.loadErr?"Can't reach your data yet":'Loading your hub…'}</h2><div class="sub">${UI.loadErr?'Trying again every few seconds. Nothing is shown or saved until your real info loads.':'One moment.'}</div></div>`}
+function recoverHTML(){if(!REC)return '';const g=Object.values(obj(REC.goals)||{}).flat().filter(x=>x&&x.t);
+ return `<section id="recbox" role="alert" style="border:1px solid var(--acc);border-radius:20px;padding:18px;margin:20px max(3vw,14px) 0"><h2 style="margin:0 0 6px;font-size:20px">This device has a fuller copy of your hub</h2><div class="sub" style="margin-bottom:12px">It has ${richness(REC)} filled-in items, including ${g.length} goal${g.length===1?'':'s'}${g.length?': '+esc(g.slice(0,3).map(x=>x.t).join(' · ')):''}. The online copy has ${richness(S)}.</div><div class="row"><button class="btn pri" data-recover="yes">Recover this device's copy</button><button class="btn" data-recover="copy">Copy it as text</button><button class="btn" data-recover="no">Discard this copy</button></div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-recover]');if(!b||!REC)return;const v=b.dataset.recover;
+ if(v==='copy'){navigator.clipboard.writeText(JSON.stringify(REC)).then(()=>b.textContent='Copied',()=>b.textContent='Copy was blocked');return}
+ if(v==='no'&&b.textContent!=='Confirm discard'){b.textContent='Confirm discard';return}
+ if(v==='yes'){S=merge(REC);dayCheck();recDone=true;save()}
+ else try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(x){}
+ /* recovered copy stays in REC_KEY until the save below reaches the database */
+ if(v==='no')try{localStorage.removeItem(REC_KEY)}catch(x){}
+ REC=null;render()});
 
 /* ---------- photo uploads (Supabase Storage; vision kept at full resolution) ---------- */
 const imgUrl=v=>v&&/^https:\/\//.test(v)?v:'';

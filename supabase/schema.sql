@@ -35,3 +35,35 @@ create policy "hub photos: change own" on storage.objects for update to authenti
   using (bucket_id = 'hub-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "hub photos: delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'hub-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 3. Automatic backups: the database keeps the previous version of your hub
+-- (hourly at most, and always when a save loses a lot of content), for 90 days.
+create table if not exists public.hub_backups (
+  id bigint generated always as identity primary key,
+  hub_id uuid not null,
+  data jsonb not null,
+  saved_at timestamptz not null,
+  backed_up_at timestamptz not null default now()
+);
+create index if not exists hub_backups_hub_idx on public.hub_backups (hub_id, backed_up_at desc);
+alter table public.hub_backups enable row level security;
+revoke all on public.hub_backups from anon, authenticated;
+
+create or replace function public.hub_state_backup() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'DELETE'
+     or length(new.data::text) < length(old.data::text) * 0.8
+     or not exists (select 1 from public.hub_backups b where b.hub_id = old.id and b.backed_up_at > now() - interval '1 hour')
+  then
+    insert into public.hub_backups (hub_id, data, saved_at) values (old.id, old.data, old.updated_at);
+    delete from public.hub_backups b where b.hub_id = old.id and b.backed_up_at < now() - interval '90 days';
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+revoke all on function public.hub_state_backup() from public, anon, authenticated;
+
+drop trigger if exists hub_state_backup on public.hub_state;
+create trigger hub_state_backup before update or delete on public.hub_state
+for each row execute function public.hub_state_backup();
