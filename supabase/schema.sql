@@ -67,3 +67,7 @@ revoke all on function public.hub_state_backup() from public, anon, authenticate
 drop trigger if exists hub_state_backup on public.hub_state;
 create trigger hub_state_backup before update or delete on public.hub_state
 for each row execute function public.hub_state_backup();
+
+-- 4. Wipe guard and version history (migration hub_wipe_guard_and_version_history, applied Dec 15 2026)
+-- replaces hub_state_backup() above and adds hub_richness(), hub_versions() and hub_restore().
+-- The live definitions are in Supabase > Database > Functions. Do not re-run section 3 on its own: it would remove the guard.

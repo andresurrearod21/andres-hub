@@ -620,7 +620,8 @@ function pageGoals(){
   <button class="x" data-del="vision|${i}" style="align-self:flex-end">Remove</button></div></div>`).join('')}
  </div></section>
  ${roadmapEdit()}
- <section class="card s12"><div class="hd"><h2>Backup</h2><span class="sub">Your hub saves itself; this is an extra copy you control</span></div>
+ <section class="card s12"><div class="hd"><h2>Backups</h2><span class="sub">Automatic. You never need to save anything yourself.</span></div>
+ <div style="margin-bottom:14px">${versHTML()}</div>
  <div class="row"><button class="btn" data-backup>Copy backup to clipboard</button><span class="sub" id="bkmsg"></span></div>
  <details><summary>Restore from a backup</summary><div class="form" style="margin-top:8px"><label class="w">Paste a backup<textarea id="rsin"></textarea></label><div class="w row"><button class="btn" data-restore>Restore</button><span class="sub">This replaces everything currently in your hub.</span></div></div></details></section>
  </div>`;
@@ -986,6 +987,8 @@ async function flush(){
  const body=JSON.parse(JSON.stringify(S));let error=null;
  try{({error}=await SB.from('hub_state').upsert({id:USER.id,data:body,updated_at:new Date().toISOString()}))}catch(e){error=e}
  if(!error){lastRemote=JSON.stringify(body);if(recDone){recDone=false;try{localStorage.removeItem(REC_KEY)}catch(e){}}}
+ if(error&&/hub_wipe_blocked/.test(error.message||'')){ /* the database refused a save that would erase most of the hub: go back to the real data */
+  writing=false;again=false;const x=await pull();if(!x.error&&x.data&&x.data.data){lastRemote='';takeRemote(x.data.data);setStatus('Saved · synced','var(--ok)');toast('<span>That change would have erased most of your hub, so it was undone.</span>')}else setStatus("Can't reach your data",'var(--bad)');return}
  setStatus(error?'Not saved yet — retrying':'Saved · synced',error?'var(--bad)':'var(--ok)');
  writing=false;if(again){again=false;flush()}else if(error&&!saveT)saveT=setTimeout(flush,5000);
 }
@@ -1002,14 +1005,27 @@ async function startSync(){
  if(REC&&richness(S)<richness(REC)*(recKept?1:.5)){try{localStorage.setItem(REC_KEY,JSON.stringify(REC))}catch(e){}}
  else{if(recKept)try{localStorage.removeItem(REC_KEY)}catch(e){}REC=null}
  loaded=true;UI.loadErr=false;if(!had)await flush();
- dayCheck();setStatus('Saved · synced','var(--ok)');paint();
+ dayCheck();keepLocal();setStatus('Saved · synced','var(--ok)');paint();
  if(live)return;live=true;
  SB.channel('hub-'+USER.id).on('postgres_changes',{event:'*',schema:'public',table:'hub_state',filter:`id=eq.${USER.id}`},p=>{
   const d=p.new&&p.new.data;if(d)takeRemote(d);
  }).subscribe();
  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||saveT||writing)return;const r=await pull();if(!r.error&&r.data&&r.data.data)takeRemote(r.data.data)});
 }
-function takeRemote(d){if(saveT||writing)return;const s=JSON.stringify(d);if(s===lastRemote)return;lastRemote=s;S=merge(d);dayCheck();paint()}
+function takeRemote(d){if(saveT||writing)return;const s=JSON.stringify(d);if(s===lastRemote)return;lastRemote=s;S=merge(d);dayCheck();if(!REC)keepLocal();paint()}
+/* Every device that opens the hub keeps a full copy of its own, outside the database. */
+function keepLocal(){try{localStorage.setItem('andres-hub',JSON.stringify(S))}catch(e){}}
+let VERS=null;
+const verWhen=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function versHTML(){if(!VERS)return '<button class="btn" data-vers>See past versions</button>';if(VERS==='err')return '<div class="sub">Couldn\'t load past versions. <button class="btn sm" data-vers>Try again</button></div>';if(!VERS.length)return '<div class="sub">No past versions yet. The first one is kept the next time you change something.</div>';
+ return `<div style="max-height:320px;overflow:auto">${VERS.map(v=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(verWhen(v.saved_at))} <span class="sub">· ${+v.items} filled-in item${+v.items===1?'':'s'}</span></span><button class="btn sm" data-verback="${+v.id}">Go back to this</button></div>`).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-vers],[data-verback]');if(!b||!SB)return;
+ if(b.dataset.vers!==undefined){b.textContent='Loading…';const {data,error}=await SB.rpc('hub_versions');VERS=error?'err':data||[];render();return}
+ if(b.textContent!=='Confirm'){b.textContent='Confirm';return}
+ if(saveT){clearTimeout(saveT);await flush()}
+ b.textContent='Restoring…';const {data,error}=await SB.rpc('hub_restore',{version_id:+b.dataset.verback});
+ if(error||!data){b.textContent="Didn't work, try again";return}
+ lastRemote='';takeRemote(data);VERS=null;render();toast('<span>Restored. The version you had before is kept too.</span>')});
 function loadingHTML(){return `<div class="empty" role="status" style="margin:14vh auto;max-width:460px;text-align:center"><h2 style="margin:0 0 8px">${UI.loadErr?"Can't reach your data yet":'Loading your hub…'}</h2><div class="sub">${UI.loadErr?'Trying again every few seconds. Nothing is shown or saved until your real info loads.':'One moment.'}</div></div>`}
 function recoverHTML(){if(!REC)return '';const g=Object.values(obj(REC.goals)||{}).flat().filter(x=>x&&x.t);
  return `<section id="recbox" role="alert" style="border:1px solid var(--acc);border-radius:20px;padding:18px;margin:20px max(3vw,14px) 0"><h2 style="margin:0 0 6px;font-size:20px">This device has a fuller copy of your hub</h2><div class="sub" style="margin-bottom:12px">It has ${richness(REC)} filled-in items, including ${g.length} goal${g.length===1?'':'s'}${g.length?': '+esc(g.slice(0,3).map(x=>x.t).join(' · ')):''}. The online copy has ${richness(S)}.</div><div class="row"><button class="btn pri" data-recover="yes">Recover this device's copy</button><button class="btn" data-recover="copy">Copy it as text</button><button class="btn" data-recover="no">Discard this copy</button></div></section>`}
